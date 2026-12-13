@@ -32,6 +32,8 @@
 		"@tailwindcss/postcss": "^4.1.18",
 		"@tanstack/react-query": "^5.90.19",
 		"@tanstack/react-query-devtools": "^5.91.2",
+		"ajv": "^8.17.1",
+		"ajv-formats": "^3.0.1",
 		"axios": "^1.13.2",
 		"jwt-decode": "^4.0.0",
 		"libphonenumber-js": "^1.12.34",

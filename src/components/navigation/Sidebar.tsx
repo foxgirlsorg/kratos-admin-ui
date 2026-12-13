@@ -7,6 +7,7 @@ import {
 	MailOutlined,
 	BadgeOutlined,
 	PaletteOutlined,
+	TuneOutlined,
 	PeopleOutlined,
 	SecurityOutlined,
 } from "@mui/icons-material";
@@ -42,6 +43,11 @@ const mainNavItems: NavItem[] = [
 		title: "Roles",
 		path: "/roles",
 		icon: <BadgeOutlined />,
+	},
+	{
+		title: "Server settings",
+		path: "/server",
+		icon: <TuneOutlined />,
 	},
 	{
 		title: "Appearance",
