@@ -309,10 +309,11 @@ export default function IdentityDetailPage() {
 											isFetchingNextPage={false}
 											searchQuery=""
 											onSessionClick={handleSessionClick}
+											hideUser
 										/>
 										<Box sx={{ mt: 2, textAlign: "center" }}>
 											<Typography variant="body2" color="text.secondary">
-												Showing {sessionsData.data.length} session(s) for this identity
+												{sessionsData.data.length} {sessionsData.data.length === 1 ? "session" : "sessions"}
 											</Typography>
 										</Box>
 									</>

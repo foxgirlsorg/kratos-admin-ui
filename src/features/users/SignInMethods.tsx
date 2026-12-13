@@ -85,6 +85,8 @@ export function SignInMethods({ identity, onRemove }: { identity: Identity; onRe
 
 	const methods: Row[] = credentials
 		.filter(([type]) => !EXTERNAL.has(type) && METHODS[type])
+		// Kratos lists these for every account, with or without a key registered
+		.filter(([type, credential]) => !["webauthn", "passkey"].includes(type) || !!(credential.config as any)?.credentials?.length)
 		.map(([type, credential]) => ({
 			key: type,
 			title: METHODS[type],
