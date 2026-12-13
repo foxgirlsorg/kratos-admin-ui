@@ -2,12 +2,12 @@
 
 import { IdentityRoles } from "@/features/roles/IdentityRoles";
 
-import { ArrowBack, Block, CheckCircleOutline, Delete, DeleteSweep, Edit, Key, Link as LinkIcon, Lock, Person, Refresh } from "@mui/icons-material";
-import { useTheme } from "@mui/material/styles";
+import { ArrowBack, Block, CheckCircleOutline, Delete, DeleteSweep, Edit, ExpandMore, Link as LinkIcon, Person, Refresh } from "@mui/icons-material";
+import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import { useParams, useRouter } from "next/navigation";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import SyntaxHighlighter from "react-syntax-highlighter";
-import { github, vs2015 } from "react-syntax-highlighter/dist/esm/styles/hljs";
+import { vs2015 } from "react-syntax-highlighter/dist/esm/styles/hljs";
 import { StatusBadge } from "@/components";
 import { FieldDisplay } from "@/components/display";
 import { LoadingState } from "@/components/feedback";
@@ -18,12 +18,10 @@ import {
 	Button,
 	Card,
 	CardContent,
-	Chip,
 	Dialog,
 	DialogActions,
 	Divider,
 	DottedLoader,
-	Grid,
 	IconButton,
 	Tooltip,
 	Typography,
@@ -37,27 +35,14 @@ import { useIdentity, usePatchIdentity } from "@/features/identities/hooks";
 import { SessionDetailDialog } from "@/features/sessions/components/SessionDetailDialog";
 import { SessionsTable } from "@/features/sessions/components/SessionsTable";
 import { useDeleteIdentitySessions, useIdentitySessions } from "@/features/sessions/hooks";
+import { nameOf, PICTURE_TRAITS, pictureOf } from "@/features/users/picture";
+import { SignInMethods } from "@/features/users/SignInMethods";
+import { UserAvatar } from "@/features/users/UserCell";
+import { useSchemas } from "@/features/schemas/hooks";
 import { useDialog } from "@/hooks";
 import { formatDate } from "@/lib/date-utils";
 
-const CREDENTIAL_TYPE_LABELS: Record<string, string> = {
-	password: "Password",
-	oidc: "Social Sign-In (OIDC)",
-	totp: "TOTP (Authenticator App)",
-	lookup_secret: "Lookup Secrets (Backup Codes)",
-	webauthn: "WebAuthn (Security Key)",
-	passkey: "Passkey",
-	code: "Code",
-	profile: "Profile",
-	saml: "SAML",
-	link_recovery: "Recovery Link",
-	code_recovery: "Recovery Code",
-};
-
-const NON_DELETABLE_CREDENTIALS = new Set(["password", "passkey", "code"]);
-
 export default function IdentityDetailPage() {
-	const theme = useTheme();
 	const params = useParams();
 	const router = useRouter();
 	const identityId = params.id as string;
@@ -73,6 +58,12 @@ export default function IdentityDetailPage() {
 
 	const { data: identity, isLoading, isError, error: _, refetch } = useIdentity(identityId);
 	const patchIdentityMutation = usePatchIdentity();
+	const { data: schemas } = useSchemas();
+	// Labels as the profile's schema names them ("E-mail", "Display name")
+	const fieldTitle = (key: string) => {
+		const schema = schemas?.find((entry) => entry.id === identity?.schema_id)?.schema as any;
+		return schema?.properties?.traits?.properties?.[key]?.title || key.charAt(0).toUpperCase() + key.slice(1).replace(/_/g, " ");
+	};
 
 	// Sessions hooks
 	const { data: sessionsData, isLoading: sessionsLoading, error: sessionsError, refetch: refetchSessions } = useIdentitySessions(identityId);
@@ -182,13 +173,18 @@ export default function IdentityDetailPage() {
 							<IconButton onClick={handleBack} aria-label="Go back">
 								<ArrowBack />
 							</IconButton>
+							<UserAvatar name={nameOf(traits) || "?"} picture={pictureOf(traits)} size={56} />
 							<Box>
 								<Typography variant="heading" level="h1">
-									User
+									{nameOf(traits) || "User"}
 								</Typography>
-								<Typography variant="code" color="secondary">
-									{identityId}
-								</Typography>
+								<Box sx={{ display: "flex", alignItems: "center", gap: 1, color: "text.secondary", fontSize: "0.875rem" }}>
+									{String(traits?.email || "")}
+									<StatusBadge
+										status={identity.state === "active" ? "active" : "inactive"}
+										label={identity.state === "active" ? "Active" : "Blocked"}
+									/>
+								</Box>
 							</Box>
 						</FlexBox>
 					}
@@ -232,273 +228,31 @@ export default function IdentityDetailPage() {
 					}
 				/>
 
-				<Grid container spacing={3}>
-					{/* Basic Information */}
-					<Grid size={{ xs: 12, md: 6 }}>
-						<SectionCard title="Basic Information">
-							<Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-								<Box>
-									<Typography variant="subtitle2" color="text.secondary" gutterBottom>
-										Status
-									</Typography>
-									<StatusBadge status={identity.state === "active" ? "active" : "inactive"} label={identity.state || "active"} />
-								</Box>
-								<FieldDisplay label="Schema ID" value={identity.schema_id} valueType="code" copyable />
-								<FieldDisplay label="Created At" value={formatDate(identity.created_at || "")} />
-								<FieldDisplay label="Updated At" value={formatDate(identity.updated_at || "")} />
+				<Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
+					<Box sx={{ display: "grid", gap: 3, gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, alignItems: "start" }}>
+						<SectionCard title="Profile">
+							<Box sx={{ display: "grid", gridTemplateColumns: "minmax(90px, auto) 1fr", columnGap: 3, rowGap: 1.25, fontSize: "0.875rem" }}>
+								{Object.entries(traits || {})
+									.filter(([key]) => !PICTURE_TRAITS.includes(key))
+									.map(([key, value]) => (
+										<Fragment key={key}>
+											<Box sx={{ color: "text.disabled" }}>{fieldTitle(key)}</Box>
+											<Box sx={{ overflowWrap: "anywhere" }}>{typeof value === "object" ? JSON.stringify(value) : String(value)}</Box>
+										</Fragment>
+									))}
+								<Box sx={{ color: "text.disabled" }}>Joined</Box>
+								<Box>{formatDate(identity.created_at || "")}</Box>
+								<Box sx={{ color: "text.disabled" }}>Last change</Box>
+								<Box>{formatDate(identity.updated_at || "")}</Box>
 							</Box>
 						</SectionCard>
-					</Grid>
-
-					{/* Traits */}
-					<Grid size={{ xs: 12, md: 6 }}>
-						<SectionCard title="Traits" emptyMessage={!traits || Object.keys(traits).length === 0 ? "No traits available" : undefined}>
-							{traits && Object.keys(traits).length > 0 && (
-								<Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-									{Object.entries(traits).map(([key, value]) => (
-										<FieldDisplay
-											key={key}
-											label={key.charAt(0).toUpperCase() + key.slice(1).replace(/_/g, " ")}
-											value={typeof value === "object" ? JSON.stringify(value, null, 2) : String(value)}
-											valueType={typeof value === "object" ? "code" : "text"}
-										/>
-									))}
-								</Box>
-							)}
-						</SectionCard>
-					</Grid>
-
-					{/* Public Metadata */}
-					<Grid size={{ xs: 12, md: 6 }}>
-						<Card elevation={0} sx={{ border: 1, borderColor: "divider" }}>
-							<CardContent>
-								<Typography variant="h6" gutterBottom>
-									Public Metadata
-								</Typography>
-								<Divider sx={{ mb: 2 }} />
-
-								{identity.metadata_public && Object.keys(identity.metadata_public).length > 0 ? (
-									<Box
-										sx={{
-											borderRadius: 1,
-											overflow: "auto",
-											maxHeight: "400px",
-											background: theme.palette.background.default,
-										}}
-									>
-										<SyntaxHighlighter
-											language="json"
-											style={theme.palette.mode === "dark" ? vs2015 : github}
-											customStyle={{
-												margin: 0,
-												padding: "1rem",
-												fontSize: "0.875rem",
-												background: theme.palette.mode === "dark" ? "#1e1e1e" : "#f8f9fa",
-												borderRadius: "var(--radius)",
-												lineHeight: 1.4,
-												border: `1px solid ${theme.palette.divider}`,
-											}}
-											showLineNumbers={false}
-											wrapLongLines={true}
-										>
-											{JSON.stringify(identity.metadata_public, null, 2)}
-										</SyntaxHighlighter>
-									</Box>
-								) : (
-									<Typography variant="body2" color="text.secondary">
-										No public metadata available
-									</Typography>
-								)}
-							</CardContent>
-						</Card>
-					</Grid>
-
-					{/* Admin Metadata */}
-					<Grid size={{ xs: 12, md: 6 }}>
-						<Card elevation={0} sx={{ border: 1, borderColor: "divider" }}>
-							<CardContent>
-								<Typography variant="h6" gutterBottom>
-									Admin Metadata
-								</Typography>
-								<Divider sx={{ mb: 2 }} />
-
-								{identity.metadata_admin && Object.keys(identity.metadata_admin).length > 0 ? (
-									<Box
-										sx={{
-											borderRadius: 1,
-											overflow: "auto",
-											maxHeight: "400px",
-											background: theme.palette.background.default,
-										}}
-									>
-										<SyntaxHighlighter
-											language="json"
-											style={theme.palette.mode === "dark" ? vs2015 : github}
-											customStyle={{
-												margin: 0,
-												padding: "1rem",
-												fontSize: "0.875rem",
-												background: theme.palette.mode === "dark" ? "#1e1e1e" : "#f8f9fa",
-												borderRadius: "var(--radius)",
-												lineHeight: 1.4,
-												border: `1px solid ${theme.palette.divider}`,
-											}}
-											showLineNumbers={false}
-											wrapLongLines={true}
-										>
-											{JSON.stringify(identity.metadata_admin, null, 2)}
-										</SyntaxHighlighter>
-									</Box>
-								) : (
-									<Typography variant="body2" color="text.secondary">
-										No admin metadata available
-									</Typography>
-								)}
-							</CardContent>
-						</Card>
-					</Grid>
-
-					<Grid size={{ xs: 12 }}>
 						<IdentityRoles identityId={identity.id} onSaved={() => refetch()} />
-					</Grid>
+					</Box>
 
-					{/* Credentials Section */}
-					<Grid size={{ xs: 12 }}>
-						<Card elevation={0} sx={{ border: 1, borderColor: "divider" }}>
-							<CardContent>
-								<Box
-									sx={{
-										display: "flex",
-										justifyContent: "space-between",
-										alignItems: "center",
-										mb: 2,
-									}}
-								>
-									<Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-										<Key color="primary" />
-										<Typography variant="h6">Credentials</Typography>
-									</Box>
-								</Box>
-								<Divider sx={{ mb: 2 }} />
-
-								{identity.credentials && Object.keys(identity.credentials).length > 0 ? (
-									<Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
-										{Object.entries(identity.credentials).flatMap(([type, credential]) => {
-											const needsIdentifier = type === "oidc" || type === "saml";
-											const identifiers = credential.identifiers || [];
-
-											// For OIDC/SAML, render one row per identifier
-											if (needsIdentifier && identifiers.length > 0) {
-												return identifiers.map((identifier) => (
-													<Box
-														key={`${type}-${identifier}`}
-														sx={{
-															display: "flex",
-															alignItems: "center",
-															justifyContent: "space-between",
-															p: 1.5,
-															border: 1,
-															borderColor: "divider",
-															borderRadius: 1,
-														}}
-													>
-														<Box sx={{ display: "flex", alignItems: "center", gap: 2, minWidth: 0, flex: 1 }}>
-															<Chip label={CREDENTIAL_TYPE_LABELS[type] || type} variant="tag" />
-															<Typography
-																variant="body2"
-																sx={{
-																	fontFamily: "monospace",
-																	fontSize: "0.8rem",
-																	overflow: "hidden",
-																	textOverflow: "ellipsis",
-																	whiteSpace: "nowrap",
-																}}
-															>
-																{identifier}
-															</Typography>
-															{credential.created_at && (
-																<Typography variant="body2" color="text.secondary" sx={{ whiteSpace: "nowrap", ml: "auto" }}>
-																	{formatDate(credential.created_at)}
-																</Typography>
-															)}
-														</Box>
-														<Tooltip content={`Delete ${CREDENTIAL_TYPE_LABELS[type] || type} credential`}>
-															<IconButton
-																size="small"
-																sx={{ ml: 1, color: "error.main" }}
-																onClick={() => setCredentialToDelete({ type, identifier })}
-															>
-																<Delete fontSize="small" />
-															</IconButton>
-														</Tooltip>
-													</Box>
-												));
-											}
-
-											// For other types, render one row per credential
-											return [
-												<Box
-													key={type}
-													sx={{
-														display: "flex",
-														alignItems: "center",
-														justifyContent: "space-between",
-														p: 1.5,
-														border: 1,
-														borderColor: "divider",
-														borderRadius: 1,
-													}}
-												>
-													<Box sx={{ display: "flex", alignItems: "center", gap: 2, minWidth: 0, flex: 1 }}>
-														<Chip label={CREDENTIAL_TYPE_LABELS[type] || type} variant="tag" />
-														{identifiers.length > 0 && (
-															<Typography
-																variant="body2"
-																sx={{
-																	fontFamily: "monospace",
-																	fontSize: "0.8rem",
-																	overflow: "hidden",
-																	textOverflow: "ellipsis",
-																	whiteSpace: "nowrap",
-																}}
-															>
-																{identifiers.join(", ")}
-															</Typography>
-														)}
-														{credential.created_at && (
-															<Typography variant="body2" color="text.secondary" sx={{ whiteSpace: "nowrap", ml: "auto" }}>
-																{formatDate(credential.created_at)}
-															</Typography>
-														)}
-													</Box>
-													{NON_DELETABLE_CREDENTIALS.has(type) ? (
-														<Tooltip content="Cannot be deleted via API">
-															<Lock sx={{ ml: 1, color: "text.disabled", fontSize: "1.2rem" }} />
-														</Tooltip>
-													) : (
-														<Tooltip content={`Delete ${CREDENTIAL_TYPE_LABELS[type] || type} credential`}>
-															<IconButton size="small" sx={{ ml: 1, color: "error.main" }} onClick={() => setCredentialToDelete({ type })}>
-																<Delete fontSize="small" />
-															</IconButton>
-														</Tooltip>
-													)}
-												</Box>,
-											];
-										})}
-									</Box>
-								) : (
-									<Box sx={{ textAlign: "center", py: 4 }}>
-										<Typography variant="body2" color="text.secondary">
-											This user has no way to sign in yet
-										</Typography>
-									</Box>
-								)}
-							</CardContent>
-						</Card>
-					</Grid>
+					<SignInMethods identity={identity} onRemove={setCredentialToDelete} />
 
 					{/* Sessions Section */}
-					<Grid size={{ xs: 12 }}>
+					<Box>
 						<Card elevation={0} sx={{ border: 1, borderColor: "divider" }}>
 							<CardContent>
 								<Box
@@ -565,52 +319,32 @@ export default function IdentityDetailPage() {
 								)}
 							</CardContent>
 						</Card>
-					</Grid>
+					</Box>
 
-					{/* Raw JSON */}
-					<Grid size={{ xs: 12 }}>
-						<Card elevation={0} sx={{ border: 1, borderColor: "divider" }}>
-							<CardContent>
-								<Typography variant="h6" gutterBottom>
-									Raw Data
+					<Accordion variant="outlined" disableGutters>
+						<AccordionSummary expandIcon={<ExpandMore />}>
+							<Box>
+								<Typography variant="heading" size="sm">
+									Advanced
 								</Typography>
-								<Divider sx={{ mb: 2 }} />
-								<Box
-									sx={{
-										borderRadius: 1,
-										overflow: "auto",
-										maxHeight: "60vh",
-										background: theme.palette.background.default,
-									}}
-								>
-									<SyntaxHighlighter
-										language="json"
-										style={theme.palette.mode === "dark" ? vs2015 : github}
-										customStyle={{
-											margin: 0,
-											padding: "1.5rem",
-											fontSize: "0.875rem",
-											background: theme.palette.mode === "dark" ? "#1e1e1e" : "#f8f9fa",
-											borderRadius: "var(--radius)",
-											lineHeight: 1.5,
-											border: `1px solid ${theme.palette.divider}`,
-										}}
-										showLineNumbers={true}
-										lineNumberStyle={{
-											color: theme.palette.text.secondary,
-											paddingRight: "1rem",
-											minWidth: "2rem",
-											userSelect: "none",
-										}}
-										wrapLongLines={true}
-									>
-										{JSON.stringify(identity, null, 2)}
-									</SyntaxHighlighter>
-								</Box>
-							</CardContent>
-						</Card>
-					</Grid>
-				</Grid>
+								<Box sx={{ fontSize: "0.8125rem", color: "text.disabled" }}>Database id, metadata and the raw record</Box>
+							</Box>
+						</AccordionSummary>
+						<AccordionDetails>
+							<Box sx={{ mb: 2 }}>
+								<FieldDisplay label="User id" value={identity.id} valueType="code" copyable />
+							</Box>
+							<SyntaxHighlighter
+								language="json"
+								style={vs2015}
+								customStyle={{ margin: 0, padding: "1rem", fontSize: "0.8125rem", background: "transparent", maxHeight: "60vh" }}
+								wrapLongLines
+							>
+								{JSON.stringify(identity, null, 2)}
+							</SyntaxHighlighter>
+						</AccordionDetails>
+					</Accordion>
+				</Box>
 
 				{/* Edit Modal */}
 				<IdentityEditModal open={editModalOpen} onClose={closeEditModal} identity={identity} onSuccess={handleEditSuccess} />
