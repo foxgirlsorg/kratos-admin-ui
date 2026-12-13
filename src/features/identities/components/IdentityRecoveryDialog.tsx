@@ -16,6 +16,7 @@ import {
 	TextField,
 	Typography,
 } from "@/components/ui";
+import { nameOf } from "@/features/users/picture";
 import { createRecoveryLink } from "@/services/kratos";
 
 interface IdentityRecoveryDialogProps {
@@ -43,7 +44,12 @@ export const IdentityRecoveryDialog: React.FC<IdentityRecoveryDialogProps> = ({ 
 			setRecoveryLink(`${response.data.recovery_link}\nCode: ${response.data.recovery_code}`);
 		} catch (err: any) {
 			console.error("Error generating recovery link:", err);
-			setError(err.response?.data?.error?.message || "Failed to generate recovery link. Please try again.");
+			// Kratos answers 404 while its one-time code method is off.
+			setError(
+				err.status === 404
+					? 'Recovery links need the "code" sign-in method, which is switched off in Server settings. Turn it on there, then try again.'
+					: err.message || "Failed to generate recovery link. Please try again.",
+			);
 		} finally {
 			setLoading(false);
 		}
@@ -70,7 +76,7 @@ export const IdentityRecoveryDialog: React.FC<IdentityRecoveryDialogProps> = ({ 
 	if (!identity) return null;
 
 	const traits = identity.traits as any;
-	const email = traits?.email || "N/A";
+	const who = nameOf(traits) || "this account";
 
 	return (
 		<>
@@ -101,8 +107,7 @@ export const IdentityRecoveryDialog: React.FC<IdentityRecoveryDialogProps> = ({ 
 							Generate a recovery link for this user that can be used to reset their password or recover their account.
 						</Typography>
 						<Typography variant="label">
-							<strong>User:</strong> {email} ({identity.id.substring(0, 8)}
-							...)
+							<strong>User:</strong> {who}
 						</Typography>
 					</Box>
 
