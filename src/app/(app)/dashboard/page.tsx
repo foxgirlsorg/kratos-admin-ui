@@ -1,6 +1,7 @@
 "use client";
 
 import { Add, Refresh, Settings } from "@mui/icons-material";
+import { useMediaQuery } from "@mui/material";
 import { BarChart } from "@mui/x-charts/BarChart";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -31,12 +32,24 @@ function Panel({ title, note, children }: { title: string; note?: string; childr
 }
 
 function Daily({ data, label }: { data: { date: string; count: number }[]; label: string }) {
+	const narrow = useMediaQuery("(max-width: 899px)");
+	// Counted back from today, so the latest day is always labelled and labels never collide.
+	const step = data.length > 10 ? (narrow ? 10 : 5) : narrow ? 2 : 1;
+	// Headroom and a floor of 2 keep a scale on screen when there is only one of something.
+	const max = Math.max(2, Math.ceil(Math.max(0, ...data.map((item) => item.count)) * 1.2));
 	return (
 		<BarChart
 			height={200}
-			margin={{ top: 8, right: 4, bottom: 0, left: 0 }}
-			xAxis={[{ scaleType: "band", data: data.map((item) => day(item.date)), disableTicks: true }]}
-			yAxis={[{ min: 0, width: 32, disableLine: true, disableTicks: true, tickMinStep: 1 }]}
+			margin={{ top: 12, right: 24, bottom: 0, left: 0 }}
+			xAxis={[
+				{
+					scaleType: "band",
+					data: data.map((item) => day(item.date)),
+					disableTicks: true,
+					tickLabelInterval: (_value, index) => (data.length - 1 - index) % step === 0,
+				},
+			]}
+			yAxis={[{ min: 0, max, width: 32, disableLine: true, disableTicks: true, tickMinStep: 1 }]}
 			series={[{ data: data.map((item) => item.count), color: tokens.data, label }]}
 			grid={{ horizontal: true }}
 			slotProps={{ legend: { sx: { display: "none" } } }}
