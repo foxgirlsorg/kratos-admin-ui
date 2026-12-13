@@ -1,50 +1,62 @@
 # Kratos Admin UI
 
-A modern admin interface for [Ory Kratos](https://www.ory.sh/kratos/) identity management and [Ory Hydra](https://www.ory.sh/hydra/) OAuth2 server. Built with Next.js 15, TypeScript, and custom UI components.
+An admin panel for [Ory Kratos](https://www.ory.sh/kratos/) and [Ory Hydra](https://www.ory.sh/hydra/).
+A fork of [dhia-gharsallaoui/kratos-admin-ui](https://github.com/dhia-gharsallaoui/kratos-admin-ui).
 
-## Live Demo
+## Access
 
-[https://admin.ory.cloud-ctl.com](https://admin.ory.cloud-ctl.com)
+There is no separate login. You sign in through Kratos, and every request is checked: the account must be
+active and hold the admin role in `metadata_admin.roles` (`Admin` unless changed on the Roles page). If the
+account has a second factor, it is required. Deleting, deactivating or demoting the last account with that
+role is refused.
 
-**Security Notice**: This interface uses mock authentication for development purposes and should not be exposed to the public internet. Deploy behind proper authentication and access controls in production environments.
+Give the first account the role with the Kratos admin API:
 
-**Development Status**: This project is in active development. Features may change and breaking updates can occur.
+```bash
+curl -X PATCH http://kratos:4434/admin/identities/<id> -H 'Content-Type: application/json' \
+  -d '[{"op":"add","path":"/metadata_admin","value":{"roles":["Admin"]}}]'
+```
 
 ## Features
 
-### Kratos Identity Management
+- Identities, sessions, courier messages, identity schemas and a dashboard
+- Services (OAuth2 clients) with icon upload, and OAuth2 tokens
+- Roles: a catalog, assignment per user, and the choice of which role opens the panel
+- Server settings: common Kratos and Hydra options, social providers, e-mail, every key of both
+  configuration schemas, identity schema and mapper files, and raw JSON
+- Appearance of the sign-in pages: heading, colors, custom CSS, logo, background and tab icon
 
-- **Dashboard**: Analytics with user growth, active sessions, verification rates, and system health metrics
-- **Identities**: Create, view, edit, and delete identities with schema-based forms and metadata management
-- **Sessions**: Monitor, extend, and revoke sessions with advanced search and filtering
-- **Messages**: Track email/SMS courier messages with delivery status and error monitoring
-- **Schemas**: View and inspect identity schemas with JSON visualization
+## Running it
 
-### Hydra OAuth2 Management
+The panel has to be served from the same origin as Kratos' public API, so it receives the session cookie.
+For example, behind one reverse proxy: build with `BASE_PATH=/admin`, send `/admin` to the panel and
+`/branding/` to `/admin/branding/`.
 
-- **OAuth2 Clients**: Full CRUD operations for OAuth2 clients with configuration management
-- **OAuth2 Tokens**: Monitor and revoke access/refresh tokens with client-based filtering
+```bash
+docker build --build-arg BASE_PATH=/admin -t kratos-admin-ui .
+```
 
-### User Interface
+| Variable | Meaning |
+| --- | --- |
+| `PUBLIC_URL` | Address browsers use, such as `https://auth.example.com` |
+| `KRATOS_PUBLIC_URL`, `KRATOS_ADMIN_URL` | Kratos, as the panel reaches it |
+| `HYDRA_PUBLIC_URL`, `HYDRA_ADMIN_URL` | Hydra, as the panel reaches it |
+| `ADMIN_ROLE` | Role that opens the panel until another is chosen (default `Admin`) |
+| `DATA_DIR` | Writable folder for roles, appearance, uploads and configuration backups |
+| `ORY_CONFIG_DIR` | Folder with `kratos/kratos.json` and `hydra/hydra.json` |
 
-- Modern custom UI with light/dark theme support
-- Real-time endpoint configuration for Kratos and Hydra
-- Advanced search and pagination across all data tables
-- Responsive design with interactive charts and data visualization
+Server settings need the configuration mounted read-write, as JSON, and the panel running as a user that may
+write it. Kratos and Hydra reload most changes by themselves; database, secrets and listener settings are
+locked. The appearance settings write `/branding/theme.css`, which the sign-in pages must link to. Put a base
+stylesheet at `DATA_DIR/base.css` to build on.
 
-## Screenshots
+Never expose the Kratos or Hydra admin ports; only the panel needs them.
 
-| Dashboard                            | Identities                           | Sessions                         | Messages                         |
-| ------------------------------------ | ------------------------------------ | -------------------------------- | -------------------------------- |
-| ![Dashboard](assets/dashboard-1.jpg) | ![Identities](assets/identities.jpg) | ![Sessions](assets/sessions.jpg) | ![Messages](assets/messages.jpg) |
-
-| Identity Details                 | Session Details                | Schemas                        | Settings                         |
-| -------------------------------- | ------------------------------ | ------------------------------ | -------------------------------- |
-| ![Identity](assets/identity.jpg) | ![Session](assets/session.jpg) | ![Schemas](assets/schemas.jpg) | ![Settings](assets/settings.jpg) |
+`deploy/` and `dev/` come from the original project and start its published image, not this fork.
 
 ## Technology Stack
 
-- **Framework**: Next.js 15 with App Router
+- **Framework**: Next.js 16 with App Router
 - **UI**: Custom components with MUI v7, MUI X Charts/DataGrid
 - **Forms**: React JSON Schema Form (RJSF)
 - **State**: Zustand + TanStack Query
@@ -52,54 +64,12 @@ A modern admin interface for [Ory Kratos](https://www.ory.sh/kratos/) identity m
 - **Styling**: Custom theme system, Tailwind CSS, Emotion
 - **APIs**: Ory Kratos Client, Ory Hydra Client
 
-## Prerequisites
-
-- Node.js 22+
-- Ory Kratos instance
-- Ory Hydra instance (optional)
-
-## Quick Start
-
-### Local Development
-
-```bash
-git clone https://github.com/dhia-gharsallaoui/kratos-admin-ui.git
-cd kratos-admin-ui
-npm install
-cp .env.example .env.local
-# Edit .env.local with your Kratos and Hydra URLs
-npm run dev
-```
-
-Access at [http://localhost:3000](http://localhost:3000)
-
-Default credentials:
-
-- Admin: `admin` / `admin123`
-- Viewer: `viewer` / `viewer123`
-
-### Docker
-
-```bash
-docker pull dhiagharsallaoui/kratos-admin-ui:latest
-
-docker run -p 3000:3000 \
-  -e KRATOS_PUBLIC_URL=http://localhost:4433 \
-  -e KRATOS_ADMIN_URL=http://localhost:4434 \
-  -e HYDRA_ADMIN_URL=http://localhost:4445 \
-  -e HYDRA_PUBLIC_URL=http://localhost:4444 \
-  dhiagharsallaoui/kratos-admin-ui:latest
-```
-
-See [`dev/`](./dev) folder for a complete Docker Compose development environment.
-
 ## Project Structure
 
 ```
 src/
 ├── app/                 # Next.js App Router pages
-│   ├── (app)/          # Protected routes (dashboard, identities, sessions, etc.)
-│   └── (auth)/         # Authentication pages
+│   └── (app)/          # Pages (dashboard, identities, roles, server settings, etc.)
 ├── components/         # Shared UI components
 ├── features/           # Feature modules (analytics, auth, identities, sessions, oauth2)
 ├── services/           # API services (Kratos, Hydra)
@@ -107,26 +77,6 @@ src/
 ├── providers/          # React context providers
 └── theme/              # Theme configuration
 ```
-
-## Configuration
-
-### Environment Variables
-
-| Variable            | Default                 |
-| ------------------- | ----------------------- |
-| `KRATOS_PUBLIC_URL` | `http://localhost:4433` |
-| `KRATOS_ADMIN_URL`  | `http://localhost:4434` |
-| `KRATOS_API_KEY`    |                         |
-| `HYDRA_ADMIN_URL`   | `http://localhost:4445` |
-| `HYDRA_PUBLIC_URL`  | `http://localhost:4444` |
-| `HYDRA_API_KEY`     |                         |
-| `IS_ORY_NETWORK`    |                         |
-
-API Keys are typically mandatory when accessing an Ory Network project.
-
-`IS_ORY_NETWORK` must be set to `true` when using the Admin UI on Ory Network.
-
-Endpoints and API Keys can also be configured via the settings dialog in the application.
 
 ## Development
 
