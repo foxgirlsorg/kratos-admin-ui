@@ -124,9 +124,13 @@ ${pictures(shade, theme.canvas)}
 [data-testid$="-auth-card"], .auth-container [class*="ory_elements__card__1t5ly150"] { background: ${theme.card} !important; }
 .auth-container button[name="method"] { background: ${theme.accent} !important; color: ${textOn(theme.accent)} !important; }
 .app-container button[name="method"] { background: ${theme.accent} !important; color: ${textOn(theme.accent)} !important; }
-.app-container input:focus-visible, .app-container button:focus-visible { outline: 2px solid ${theme.accent} !important; }
+.app-container button:focus-visible { outline: 2px solid ${theme.accent} !important; }
+/* An outline around a field is cut off by its wrapper, so the field's own border lights up. */
+.app-container input:not([type="checkbox"]):focus-visible { outline: none !important; border-color: ${theme.accent} !important; }
 .app-container .content a, .auth-container a, [data-testid="forgot-password-link"]:hover { color: ${theme.accent}; }
-.auth-container input:focus-visible, .auth-container button:focus-visible { outline: 2px solid ${theme.accent} !important; outline-offset: 2px; }
+.auth-container button:focus-visible { outline: 2px solid ${theme.accent} !important; outline-offset: 2px; }
+/* An outline around a field is cut off by its wrapper, so the field's own border lights up. */
+.auth-container input:not([type="checkbox"]):focus-visible { outline: none !important; border-color: ${theme.accent} !important; }
 .auth-container h2 { color: ${theme.text} !important; }
 ${providerIcons()}
 ${heading}
