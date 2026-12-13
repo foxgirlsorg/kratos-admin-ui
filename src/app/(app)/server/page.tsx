@@ -20,6 +20,7 @@ import {
 import { useCallback, useEffect, useState } from "react";
 import { PageHeader, ProtectedPage } from "@/components/layout";
 import { call } from "@/features/roles/api";
+import { SchemaForm } from "@/features/server-config/SchemaForm";
 
 type Json = any;
 type Service = "kratos" | "hydra";
@@ -68,6 +69,8 @@ const TABS: { label: string; service: Service; fields?: Field[] }[] = [
 			{ path: "ttl.login_consent_request", label: "Time allowed to finish signing in" },
 		],
 	},
+	{ label: "All Kratos settings", service: "kratos" },
+	{ label: "All Hydra settings", service: "hydra" },
 	{ label: "Raw: Kratos", service: "kratos" },
 	{ label: "Raw: Hydra", service: "hydra" },
 ];
@@ -95,6 +98,7 @@ export default function ServerSettingsPage() {
 	const [configs, setConfigs] = useState<Record<Service, Json> | null>(null);
 	const [smtp, setSmtp] = useState<Json>(null);
 	const [raw, setRaw] = useState("");
+	const [meta, setMeta] = useState<{ schemas: Record<Service, Json>; locked: string[] } | null>(null);
 	const [busy, setBusy] = useState(false);
 	const [message, setMessage] = useState<{ severity: "success" | "error" | "warning"; text: string } | null>(null);
 
@@ -104,6 +108,7 @@ export default function ServerSettingsPage() {
 				(data) => {
 					setConfigs({ kratos: data.kratos, hydra: data.hydra });
 					setSmtp(data.smtp);
+					setMeta({ schemas: data.schemas, locked: data.locked });
 				},
 				(error: Error) => setMessage({ severity: "error", text: error.message }),
 			),
@@ -116,6 +121,7 @@ export default function ServerSettingsPage() {
 	const current = TABS[tab];
 	const config = configs?.[current.service];
 	const advanced = current.label.startsWith("Raw");
+	const everything = current.label.startsWith("All ");
 
 	useEffect(() => {
 		if (advanced && config) setRaw(JSON.stringify(config, null, 2));
@@ -291,6 +297,16 @@ export default function ServerSettingsPage() {
 												/>
 											))}
 										</>
+									)}
+
+									{everything && meta && (
+										<SchemaForm
+											key={current.service}
+											schema={meta.schemas[current.service]}
+											value={config}
+											locked={meta.locked}
+											onChange={(path, value) => set(path.join("."), value === undefined ? "" : value)}
+										/>
 									)}
 
 									{advanced && (
