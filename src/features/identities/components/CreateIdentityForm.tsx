@@ -2,7 +2,7 @@ import { Cancel, Save } from "@mui/icons-material";
 import Form from "@rjsf/mui";
 import validator from "@rjsf/validator-ajv8";
 import React, { useState } from "react";
-import { Alert, Box, Button, Card, FormControl, InputLabel, MenuItem, Select, Spinner, Tooltip, Typography } from "@/components/ui";
+import { Alert, Box, Button, Card, FormControl, InputLabel, MenuItem, Select, Spinner, TextField, Tooltip, Typography } from "@/components/ui";
 
 // Add custom format for tel to avoid validation warnings
 validator.ajv.addFormat("tel", {
@@ -40,6 +40,9 @@ const CreateIdentityForm: React.FC<CreateIdentityFormProps> = ({ onSuccess, onCa
 
 	const [selectedSchemaId, setSelectedSchemaId] = useState<string>("");
 	const [formData, setFormData] = useState<any>({});
+	const [password, setPassword] = useState("");
+	// Kratos does not check passwords set this way, so its default length is asked for here.
+	const passwordOk = password.length >= 8;
 	const [formSchema, setFormSchema] = useState<any | null>(null);
 
 	// Custom widgets for better form experience
@@ -87,11 +90,13 @@ const CreateIdentityForm: React.FC<CreateIdentityFormProps> = ({ onSuccess, onCa
 
 	const handleSubmit = async (data: any) => {
 		const { formData: submitData } = data;
+		if (!passwordOk) return;
 
 		try {
 			await createIdentityMutation.mutateAsync({
 				schemaId: selectedSchemaId,
 				traits: submitData,
+				password,
 			});
 
 			onSuccess?.();
@@ -191,6 +196,19 @@ const CreateIdentityForm: React.FC<CreateIdentityFormProps> = ({ onSuccess, onCa
 								console.error("Form validation errors:", errors);
 							}}
 						>
+							<TextField
+								label="Password"
+								type="password"
+								autoComplete="new-password"
+								required
+								fullWidth
+								value={password}
+								onChange={(e) => setPassword(e.target.value)}
+								error={password.length > 0 && !passwordOk}
+								helperText="At least 8 characters. Pass it to the user; they can change it on their account page."
+								disabled={createIdentityMutation.isPending}
+								sx={{ mt: 2 }}
+							/>
 							<Box
 								sx={{
 									display: "flex",
@@ -206,7 +224,7 @@ const CreateIdentityForm: React.FC<CreateIdentityFormProps> = ({ onSuccess, onCa
 									type="submit"
 									variant="primary"
 									startIcon={createIdentityMutation.isPending ? <Spinner variant="inline" size="small" /> : <Save />}
-									disabled={createIdentityMutation.isPending || !selectedSchemaId}
+									disabled={createIdentityMutation.isPending || !selectedSchemaId || !passwordOk}
 								>
 									{createIdentityMutation.isPending ? "Creating..." : "Add user"}
 								</Button>

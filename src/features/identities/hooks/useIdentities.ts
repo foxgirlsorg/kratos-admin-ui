@@ -191,11 +191,12 @@ export const useCreateIdentity = () => {
 	const queryClient = useQueryClient();
 
 	return useMutation({
-		mutationFn: async ({ schemaId, traits }: { schemaId: string; traits: any }) => {
+		mutationFn: async ({ schemaId, traits, password }: { schemaId: string; traits: any; password: string }) => {
 			const { data } = await createIdentity({
 				createIdentityBody: {
 					schema_id: schemaId,
 					traits,
+					credentials: { password: { config: { password } } },
 				},
 			});
 			return data;
