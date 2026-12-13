@@ -60,7 +60,9 @@ export function renderTheme(theme: Theme): string {
   --ory-theme-foreground-def: ${theme.text};
   --ory-theme-text-def: ${theme.text};
 }
-body { background: linear-gradient(${shade}, ${shade}) fixed, ${theme.canvas} url(/branding/background.webp) center / cover no-repeat fixed; }
+body { background: ${theme.canvas}; }
+/* Sized to the largest viewport, so the picture holds still while a phone's address bar slides. */
+body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none; background: linear-gradient(${shade}, ${shade}), ${theme.canvas} url(/branding/background.webp) center / cover no-repeat; }
 [data-testid$="-auth-card"], .auth-container [class*="ory_elements__card__1t5ly150"] { background: ${theme.card} !important; }
 .auth-container button[name="method"] { background: ${theme.accent} !important; }
 .auth-container h2 { color: ${theme.text} !important; }
