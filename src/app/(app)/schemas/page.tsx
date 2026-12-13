@@ -170,7 +170,6 @@ export default function SchemasPage() {
 				<Box>
 					<PageHeader
 						title="Identity Schemas"
-						subtitle="View and inspect your identity schemas and their properties"
 						actions={
 							<Tooltip title="Refresh">
 								<IconButton variant="action" onClick={() => refetch()}>

@@ -96,7 +96,6 @@ export default function SessionsPage() {
 				<Box>
 					<PageHeader
 						title="Active Sessions"
-						subtitle="Monitor and manage user sessions across your system"
 						actions={
 							<Tooltip title="Refresh">
 								<IconButton variant="action" onClick={() => refetch()}>

@@ -11,8 +11,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-	title: "Kratos Admin UI",
-	description: "Admin interface for Ory Kratos identity service",
+	title: "Foxgirls SSO admin",
+	description: "Accounts, sessions and services for the sign-in server",
 	icons: {
 		icon: [
 			{ url: "/favicon.svg", type: "image/svg+xml" },

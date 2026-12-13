@@ -15,7 +15,7 @@ export default function IdentitiesPage() {
 		<ProtectedRoute requiredRole={UserRole.ADMIN}>
 			<AdminLayout>
 				<Box>
-					<PageHeader title="Identities" subtitle="Manage user identities in your Kratos instance" />
+					<PageHeader title="Identities" />
 					<Suspense fallback={<LoadingSkeleton variant="page" />}>
 						<IdentitiesTable />
 					</Suspense>

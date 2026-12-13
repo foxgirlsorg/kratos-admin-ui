@@ -28,7 +28,7 @@ interface NavItem {
 
 const mainNavItems: NavItem[] = [
 	{
-		title: "Dashboard",
+		title: "Overview",
 		path: "/dashboard",
 		icon: <DashboardOutlined />,
 		requiredRole: UserRole.VIEWER,

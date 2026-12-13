@@ -207,7 +207,6 @@ export default function OAuth2TokensPage() {
 			<Box>
 				<PageHeader
 					title="OAuth2 Access Tokens"
-					subtitle="Introspect and manage OAuth2 access tokens"
 					actions={
 						<Button variant="outlined" onClick={clearAllIntrospections} disabled={introspectedTokens.length === 0}>
 							Clear All

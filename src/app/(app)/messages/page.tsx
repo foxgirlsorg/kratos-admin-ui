@@ -113,7 +113,6 @@ export default function MessagesPage() {
 				<Box>
 					<PageHeader
 						title="Messages"
-						subtitle="Monitor email and SMS messages sent through Kratos"
 						actions={
 							<Tooltip title="Refresh">
 								<IconButton variant="action" onClick={() => refetch()}>
