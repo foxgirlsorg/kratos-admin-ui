@@ -20,6 +20,7 @@ export async function POST(request: NextRequest) {
 	if (!type) return NextResponse.json({ error: "Only PNG, JPEG, WebP or ICO." }, { status: 400 });
 
 	let name = SLOTS[kind];
+	if (kind === "avatar") name = `avatars/${createHash("sha256").update(data).digest("hex").slice(0, 24)}.${type.ext}`;
 	if (kind === "icon") name = `icons/${createHash("sha256").update(data).digest("hex").slice(0, 24)}.${type.ext}`;
 	if (!name) return NextResponse.json({ error: "Unknown kind." }, { status: 400 });
 	writeData(`branding/${name}`, data);

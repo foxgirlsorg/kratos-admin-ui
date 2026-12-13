@@ -2,8 +2,9 @@ import type { Identity } from "@ory/kratos-client";
 import Form from "@rjsf/mui";
 import validator from "@rjsf/validator-ajv8";
 import React, { useEffect, useState } from "react";
-import { ActionBar, Alert, Box, Chip, Dialog, DialogActions, DialogContent, Spinner, Typography } from "@/components/ui";
+import { ActionBar, Alert, Box, Dialog, DialogActions, DialogContent, Spinner, Typography } from "@/components/ui";
 import { useSchemas } from "@/features/schemas/hooks/useSchemas";
+import { nameOf } from "@/features/users/picture";
 import { uiLogger } from "@/lib/logger";
 import { useUpdateIdentity } from "../hooks/useIdentities";
 import {
@@ -112,28 +113,10 @@ export const IdentityEditModal: React.FC<IdentityEditModalProps> = ({ open, onCl
 			onClose={handleClose}
 			maxWidth="md"
 			fullWidth
-			title={
-				<Box>
-					<Box
-						sx={{
-							display: "flex",
-							alignItems: "center",
-							justifyContent: "space-between",
-						}}
-					>
-						<Typography variant="heading" size="lg">
-							Edit user
-						</Typography>
-						<Chip label={identity.schema_id} variant="tag" />
-					</Box>
-					<Typography variant="code" sx={{ mt: 1 }}>
-						{identity.id}
-					</Typography>
-				</Box>
-			}
+			title={`Edit user: ${nameOf(identity.traits) || identity.id}`}
 			slotProps={{
 				paper: {
-					sx: { minHeight: "500px" },
+					sx: { borderRadius: "12px" },
 				},
 			}}
 		>

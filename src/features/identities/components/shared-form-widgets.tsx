@@ -1,3 +1,6 @@
+import { Avatar, Button } from "@mui/material";
+import { call } from "@/features/roles/api";
+import { PICTURE_TRAITS } from "@/features/users/picture";
 import { MenuItem as MuiMenuItem, TextField as MuiTextField, useTheme } from "@mui/material";
 import type { FieldTemplateProps, ObjectFieldTemplateProps, SubmitButtonProps, WidgetProps } from "@rjsf/utils";
 import parsePhoneNumber, { type CountryCode, getCountries, getCountryCallingCode, isValidPhoneNumber } from "libphonenumber-js";
@@ -452,6 +455,40 @@ export const SelectWidget: React.FC<WidgetProps> = ({
 	);
 };
 
+/** The profile picture: seen as a circle, replaced by uploading a file, or typed as an address. */
+export const AvatarWidget: React.FC<WidgetProps> = ({ value, onChange, disabled, readonly }) => {
+	const [error, setError] = React.useState("");
+	const upload = (file?: File) => {
+		if (!file) return;
+		const form = new FormData();
+		form.set("kind", "avatar");
+		form.set("file", file);
+		call<{ url: string }>("/api/assets", "POST", form).then(
+			({ url }) => {
+				setError("");
+				onChange(url);
+			},
+			(failure: Error) => setError(failure.message),
+		);
+	};
+
+	return (
+		<Box sx={{ display: "flex", alignItems: "center", gap: 2, flexWrap: "wrap" }}>
+			<Avatar src={value || undefined} alt="" sx={{ width: 64, height: 64 }} />
+			<Button component="label" variant="outlined" size="small" disabled={disabled || readonly}>
+				Upload picture
+				<input hidden type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => upload(e.target.files?.[0])} />
+			</Button>
+			{value && (
+				<Button size="small" color="secondary" disabled={disabled || readonly} onClick={() => onChange(undefined)}>
+					Remove
+				</Button>
+			)}
+			{error && <Box sx={{ color: "error.main", fontSize: "0.875rem" }}>{error}</Box>}
+		</Box>
+	);
+};
+
 // Custom Field Template
 export const FieldTemplate: React.FC<FieldTemplateProps> = ({ children, description, errors, help, hidden }) => {
 	if (hidden) {
@@ -497,12 +534,18 @@ export const ObjectFieldTemplate: React.FC<ObjectFieldTemplateProps> = ({ title,
 			<Box
 				sx={{
 					display: "grid",
-					gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))",
+					gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
+					alignItems: "start",
 					gap: 2,
 				}}
 			>
 				{properties.map((prop) => (
-					<div key={prop.name}>{prop.content}</div>
+					<Box
+						key={prop.name}
+						sx={{ gridColumn: PICTURE_TRAITS.includes(prop.name) ? "1 / -1" : "auto", order: PICTURE_TRAITS.includes(prop.name) ? -1 : 0 }}
+					>
+						{prop.content}
+					</Box>
 				))}
 			</Box>
 		</Box>
@@ -551,6 +594,8 @@ export const createUISchema = (schema: any) => {
 				"ui:widget": "tel",
 			};
 		}
+
+		if (PICTURE_TRAITS.includes(key)) uiSchema[key] = { "ui:widget": AvatarWidget };
 
 		// Handle nested objects (like name.first, name.last)
 		if (property.type === "object" && property.properties) {
