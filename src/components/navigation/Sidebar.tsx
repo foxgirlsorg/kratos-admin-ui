@@ -3,7 +3,6 @@ import {
 	DashboardOutlined,
 	DescriptionOutlined,
 	LogoutOutlined,
-	PersonOutlined,
 	MailOutlined,
 	BadgeOutlined,
 	PaletteOutlined,
@@ -18,6 +17,7 @@ import { useEffect, useState } from "react";
 import { Box, List, ListItemButton, ListItemIcon, ListItemText, Typography } from "@/components/ui";
 import { UserRole, useLogout, useUser } from "@/features/auth";
 import { useHydraEnabled } from "@/features/settings/hooks/useSettings";
+import { UserAvatar } from "@/features/users/UserCell";
 
 interface NavItem {
 	title: string;
@@ -120,7 +120,11 @@ export function Sidebar() {
 			</List>
 			<Box sx={{ flexGrow: 1 }} />
 			<List sx={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-				{row({ title: user?.displayName || "Profile", path: "/profile", icon: <PersonOutlined /> })}
+				{row({
+					title: user?.displayName || "Profile",
+					path: "/profile",
+					icon: <UserAvatar name={user?.displayName || "?"} picture={user?.picture} size={22} />,
+				})}
 				<ListItemButton onClick={logout} sx={rowSx}>
 					<ListItemIcon>
 						<LogoutOutlined />

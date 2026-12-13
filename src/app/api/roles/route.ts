@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { adminRole, setAdminRole } from "@/lib/server/admin-role";
+import { nameOf, pictureOf } from "@/features/users/picture";
 import { isLastAdmin, listIdentities, rolesOf, setRoles } from "@/lib/server/kratos";
 import { checkAccess } from "@/lib/server/session";
 import { readJson, writeJson } from "@/lib/server/store";
@@ -16,7 +17,8 @@ const bad = (message: string, status = 400) => NextResponse.json({ error: messag
 export async function GET() {
 	const identities = (await listIdentities()).map((identity) => ({
 		id: identity.id,
-		label: String(identity.traits.username || identity.traits.email || identity.id),
+		label: nameOf(identity.traits) || identity.id,
+		picture: pictureOf(identity.traits),
 		email: String(identity.traits.email || ""),
 		active: identity.state !== "inactive",
 		roles: rolesOf(identity),

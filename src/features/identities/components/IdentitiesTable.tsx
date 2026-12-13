@@ -6,6 +6,9 @@ import { ErrorState, LoadingState } from "@/components/feedback";
 import { Box, Button, Chip, DataTable, type DataTableColumn, IconButton, Tooltip, Typography } from "@/components/ui";
 import { useIdentities, useIdentitiesSearch } from "@/features/identities/hooks";
 import { useSchemas } from "@/features/schemas/hooks";
+import { useRoles } from "@/features/roles/api";
+import { nameOf, pictureOf } from "@/features/users/picture";
+import { UserCell } from "@/features/users/UserCell";
 import { formatDate } from "@/lib/date-utils";
 import { BulkOperationDialog } from "./BulkOperationDialog";
 
@@ -140,54 +143,35 @@ const IdentitiesTable: React.FC = React.memo(() => {
 	const shouldUseSearchResults = searchComplete && isSearching;
 	const displayedIdentities = shouldUseSearchResults ? searchResults : clientFilteredIdentities;
 
+	const roles = useRoles().data?.identities;
+
 	// Define columns
 	const columns: DataTableColumn[] = useMemo(
 		() => [
 			{
-				field: "id",
-				headerName: "ID",
-				minWidth: 180,
-				maxWidth: 200,
-				renderCell: (value: string) => (
-					<Tooltip title={value}>
-						<Typography
-							variant="code"
-							sx={{
-								overflow: "hidden",
-								textOverflow: "ellipsis",
-							}}
-						>
-							{value.substring(0, 8)}...
-						</Typography>
-					</Tooltip>
-				),
-			},
-			{
 				field: "identifier",
-				headerName: "Identifier",
-				minWidth: 220,
-				renderCell: (_: any, identity: Identity) => (
-					<Typography
-						variant="body"
-						sx={{
-							fontWeight: 500,
-							overflow: "hidden",
-							textOverflow: "ellipsis",
-						}}
-					>
-						{getIdentifier(identity)}
-					</Typography>
-				),
+				headerName: "User",
+				minWidth: 260,
+				renderCell: (_: any, identity: Identity) => {
+					const traits = identity.traits as any;
+					return <UserCell name={nameOf(traits) || getIdentifier(identity)} detail={traits?.email} picture={pictureOf(traits)} />;
+				},
 			},
 			{
-				field: "schema_id",
-				headerName: "Schema",
-				minWidth: 140,
-				renderCell: (_: any, identity: Identity) => <Chip variant="tag" label={getSchemaName(identity)} />,
+				field: "metadata_admin",
+				headerName: "Roles",
+				minWidth: 200,
+				renderCell: (_: any, identity: Identity) => (
+					<Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
+						{(roles?.find((person) => person.id === identity.id)?.roles || []).map((role) => (
+							<Chip key={role} variant="tag" label={role} />
+						))}
+					</Box>
+				),
 			},
 			{
 				field: "state",
-				headerName: "State",
+				headerName: "Status",
 				minWidth: 100,
 				renderCell: (value: string) => (
 					<Chip variant="status" status={value === "active" ? "active" : "inactive"} label={value === "active" ? "Active" : "Inactive"} />
@@ -195,18 +179,12 @@ const IdentitiesTable: React.FC = React.memo(() => {
 			},
 			{
 				field: "created_at",
-				headerName: "Created",
-				minWidth: 180,
-				renderCell: (value: string) => <Typography variant="body">{formatDate(value)}</Typography>,
-			},
-			{
-				field: "updated_at",
-				headerName: "Updated",
+				headerName: "Joined",
 				minWidth: 180,
 				renderCell: (value: string) => <Typography variant="body">{formatDate(value)}</Typography>,
 			},
 		],
-		[getSchemaName, getIdentifier],
+		[getIdentifier, roles],
 	);
 
 	const handleRowClick = (row: any) => {

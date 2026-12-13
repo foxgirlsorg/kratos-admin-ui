@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { nameOf, pictureOf } from "@/features/users/picture";
 import { env } from "@/lib/server/env";
 import { oidcEnabled } from "@/lib/server/oidc";
 import { checkAccess } from "@/lib/server/session";
@@ -11,9 +12,10 @@ export async function GET(request: NextRequest) {
 	const { traits } = gate.identity;
 	return NextResponse.json({
 		id: gate.identity.id,
-		username: traits.username || traits.email,
+		username: nameOf(traits),
+		picture: pictureOf(traits),
 		email: traits.email || "",
-		displayName: traits.name || traits.username || traits.email,
+		displayName: traits.name || nameOf(traits),
 		publicUrl: env.publicUrl,
 		signOutPath: oidcEnabled() ? "/auth/logout" : "",
 	});

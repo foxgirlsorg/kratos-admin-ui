@@ -2,6 +2,7 @@ import { AccessTime, Warning } from "@mui/icons-material";
 import React, { useMemo } from "react";
 import { StatusBadge } from "@/components";
 import { Box, DataTable, type DataTableColumn, Tooltip, Typography } from "@/components/ui";
+import { UserById } from "@/features/users/UserCell";
 import { formatDate } from "@/lib/date-utils";
 
 interface SessionsTableProps {
@@ -44,41 +45,10 @@ export const SessionsTable: React.FC<SessionsTableProps> = React.memo(
 		const columns: DataTableColumn[] = useMemo(
 			() => [
 				{
-					field: "id",
-					headerName: "Session ID",
-					minWidth: 200,
-					maxWidth: 250,
-					renderCell: (value: string) => (
-						<Tooltip content={value}>
-							<Typography
-								variant="code"
-								sx={{
-									overflow: "hidden",
-									textOverflow: "ellipsis",
-								}}
-							>
-								{value.substring(0, 8)}...
-							</Typography>
-						</Tooltip>
-					),
-				},
-				{
 					field: "identity",
 					headerName: "User",
-					minWidth: 200,
-					maxWidth: 250,
-					renderCell: (_: any, session: any) => (
-						<Typography
-							variant="body"
-							sx={{
-								fontWeight: 500,
-								overflow: "hidden",
-								textOverflow: "ellipsis",
-							}}
-						>
-							{getIdentityDisplay(session)}
-						</Typography>
-					),
+					minWidth: 240,
+					renderCell: (_: any, session: any) => <UserById id={session.identity?.id || ""} />,
 				},
 				{
 					field: "active",

@@ -4,7 +4,7 @@ import { withBase } from "@/lib/base-path";
 export interface RoleData {
 	adminRole: string;
 	roles: { name: string; description: string }[];
-	identities: { id: string; label: string; email: string; active: boolean; roles: string[] }[];
+	identities: { id: string; label: string; picture: string; email: string; active: boolean; roles: string[] }[];
 }
 
 export async function call<T>(path: string, method = "GET", body?: unknown): Promise<T> {
