@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import Ajv from "ajv";
 import addFormats from "ajv-formats";
@@ -146,4 +146,33 @@ export async function save(service: Service, config: Json, smtp?: Json) {
 	const base = service === "kratos" ? env.kratosAdmin : env.hydraAdmin;
 	const healthy = await fetch(`${base}/health/alive`, { cache: "no-store" }).then((r) => r.ok, () => false);
 	return { ok: true, healthy, backup };
+}
+
+// Identity schemas, claim mappers and message templates that sit next to the configuration file.
+const EDITABLE = /^[\w-]+(\.[\w-]+)*\.(json|jsonnet|gotmpl)$/;
+const folder = () => path.join(env.oryConfigDir, "kratos");
+const editable = (name: string) => EDITABLE.test(name) && name !== "kratos.json";
+
+export const listFiles = () =>
+	readdirSync(folder())
+		.filter(editable)
+		.sort()
+		.map((name) => ({ name, content: readFileSync(path.join(folder(), name), "utf8") }));
+
+export function saveFile(name: string, content: string) {
+	if (!editable(name)) throw new ConfigError("Only .json, .jsonnet and .gotmpl files next to the configuration can be edited.");
+	if (content.length > 200_000) throw new ConfigError("The file is too large.");
+	if (name.endsWith(".json")) {
+		try {
+			JSON.parse(content);
+		} catch (error) {
+			throw new ConfigError(`Not valid JSON: ${(error as Error).message}`);
+		}
+	}
+	const target = path.join(folder(), name);
+	try {
+		writeData(`backups/${new Date().toISOString().replace(/[:.]/g, "-")}-${name}`, readFileSync(target));
+	} catch {} // a new file has nothing to keep
+	writeFileSync(target, content);
+	return { ok: true };
 }

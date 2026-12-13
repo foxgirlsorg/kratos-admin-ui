@@ -20,6 +20,7 @@ import {
 import { useCallback, useEffect, useState } from "react";
 import { PageHeader, ProtectedPage } from "@/components/layout";
 import { call } from "@/features/roles/api";
+import { FileEditor } from "@/features/server-config/FileEditor";
 import { SchemaForm } from "@/features/server-config/SchemaForm";
 
 type Json = any;
@@ -71,6 +72,7 @@ const TABS: { label: string; service: Service; fields?: Field[] }[] = [
 	},
 	{ label: "All Kratos settings", service: "kratos" },
 	{ label: "All Hydra settings", service: "hydra" },
+	{ label: "Files", service: "kratos" },
 	{ label: "Raw: Kratos", service: "kratos" },
 	{ label: "Raw: Hydra", service: "hydra" },
 ];
@@ -309,6 +311,8 @@ export default function ServerSettingsPage() {
 										/>
 									)}
 
+									{current.label === "Files" && <FileEditor />}
+
 									{advanced && (
 										<TextField
 											multiline
@@ -321,10 +325,11 @@ export default function ServerSettingsPage() {
 										/>
 									)}
 
-	
-									<Button variant="contained" onClick={save} disabled={busy}>
-										{busy ? "Saving…" : "Save"}
-									</Button>
+									{current.label !== "Files" && (
+										<Button variant="contained" onClick={save} disabled={busy}>
+											{busy ? "Saving…" : "Save"}
+										</Button>
+									)}
 								</Stack>
 							</CardContent>
 						</Card>
