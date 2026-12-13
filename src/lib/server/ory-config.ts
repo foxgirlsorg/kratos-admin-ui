@@ -1,8 +1,9 @@
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import Ajv from "ajv";
 import addFormats from "ajv-formats";
 import { env } from "./env";
+import { listIdentities } from "./kratos";
 import hydraSchema from "./schemas/hydra.json";
 import kratosSchema from "./schemas/kratos.json";
 import { writeData } from "./store";
@@ -182,4 +183,50 @@ export function saveFile(name: string, content: string) {
 	} catch {} // a new file has nothing to keep
 	writeFileSync(target, content);
 	return { ok: true };
+}
+
+// A user type is an identity schema: a file next to the configuration, listed in kratos.json.
+const ownSchemaFile = (id: string) => `type-${id}.schema.json`;
+
+/** Starts a new type as a copy of the default one, so that signing in keeps working for it. */
+export async function addUserType(title: string) {
+	const id = title
+		.trim()
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, "-")
+		.replace(/^-+|-+$/g, "")
+		.slice(0, 40);
+	if (!id) throw new ConfigError("Give the type a name with letters or digits.");
+	const kratos = read("kratos");
+	const schemas: Json[] = kratos.identity?.schemas || [];
+	if (schemas.some((entry) => entry.id === id)) throw new ConfigError("There is already a type with that name.");
+	const base = schemas.find((entry) => entry.id === kratos.identity.default_schema_id) || schemas[0];
+	const source = /^file:\/\/.*\/([^/]+)$/.exec(base?.url || "")?.[1];
+	if (!source || !editable(source)) throw new ConfigError("The default type is not a file next to the configuration, so it cannot be copied.");
+
+	const schema = JSON.parse(readFileSync(path.join(folder(), source), "utf8"));
+	schema.$id = `${String(schema.$id || "urn:user-type/").replace(/[^/]*$/, "")}${id}`;
+	schema.title = title.trim().slice(0, 60);
+	saveFile(ownSchemaFile(id), `${JSON.stringify(schema, null, 2)}\n`);
+	kratos.identity.schemas = [...schemas, { id, url: base.url.replace(/[^/]+$/, ownSchemaFile(id)) }];
+	return { ...(await save("kratos", kratos)), id };
+}
+
+export async function removeUserType(id: string) {
+	const kratos = read("kratos");
+	const schemas: Json[] = kratos.identity?.schemas || [];
+	const entry = schemas.find((schema) => schema.id === id);
+	if (!entry) throw new ConfigError("There is no such type.");
+	if (id === kratos.identity.default_schema_id) throw new ConfigError("People who sign up get this type, so it stays.");
+	const users = (await listIdentities()).filter((user) => user.schema_id === id).length;
+	if (users) throw new ConfigError(`${users} account(s) still have this type. Delete them first.`);
+	kratos.identity.schemas = schemas.filter((schema) => schema !== entry);
+	const result = await save("kratos", kratos);
+	// Only files made here are removed, and a copy is kept.
+	if (entry.url.endsWith(`/${ownSchemaFile(id)}`)) {
+		const file = path.join(folder(), ownSchemaFile(id));
+		writeData(`backups/${new Date().toISOString().replace(/[:.]/g, "-")}-${ownSchemaFile(id)}`, readFileSync(file));
+		rmSync(file, { force: true });
+	}
+	return result;
 }

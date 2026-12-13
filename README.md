@@ -33,6 +33,7 @@ without changing them. Three optional pieces need more:
 
 - **Server settings** read and write `kratos/kratos.json` and `hydra/hydra.json`. YAML files are not edited;
   convert them to JSON first.
+- **User fields and user types** edit the identity schema files next to `kratos.json` (and add to its `identity.schemas`).
 - **Appearance** reaches the sign-in pages only if they link to the panel's stylesheet (below).
 - **Profile pictures** show when your identity schema has a `picture`, `avatar` or `avatar_url` trait. With the `account.js` line below, users upload their own on the account page, through
   `/branding/me/picture` on the SSO origin, so they never see the panel's address.
