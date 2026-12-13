@@ -54,7 +54,8 @@ docker build --build-arg BASE_PATH=/admin -t kratos-admin-ui .
 
 Server settings need the configuration mounted read-write, as JSON, and the panel running as a user that may
 write it. Kratos and Hydra reload most changes by themselves; database, secrets and listener settings are
-locked. The appearance settings write `/branding/theme.css`, which the sign-in pages must link to. The panel ships a
+locked. The appearance settings write `/branding/theme.css`, which the sign-in pages must link to; point their icon
+at `/branding/favicon.ico`, which follows the uploaded logo. The panel ships a
 default stylesheet for them; editing it under Appearance saves a copy to `DATA_DIR/base.css`, and restoring the default
 removes that copy. Pictures (logo, background, tab icon) are only what you upload.
 

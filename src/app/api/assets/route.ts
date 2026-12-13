@@ -23,5 +23,7 @@ export async function POST(request: NextRequest) {
 	if (kind === "icon") name = `icons/${createHash("sha256").update(data).digest("hex").slice(0, 24)}.${type.ext}`;
 	if (!name) return NextResponse.json({ error: "Unknown kind." }, { status: 400 });
 	writeData(`branding/${name}`, data);
+	// The logo is the tab icon too, until another icon is uploaded after it.
+	if (kind === "logo") writeData(`branding/${SLOTS.favicon}`, data);
 	return NextResponse.json({ url: `${env.publicUrl}/branding/${name}` });
 }

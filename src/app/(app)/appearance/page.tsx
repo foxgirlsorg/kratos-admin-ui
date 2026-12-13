@@ -17,9 +17,9 @@ const COLORS = [
 type Appearance = Theme & { stylesheet: string; defaultStylesheet: string };
 
 const UPLOADS = [
-	["logo", "Logo"],
+	["logo", "Logo and tab icon"],
 	["background", "Background picture"],
-	["favicon", "Tab icon"],
+	["favicon", "Other tab icon"],
 ] as const;
 
 export default function AppearancePage() {

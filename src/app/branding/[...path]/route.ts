@@ -21,8 +21,10 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ pa
 	if (!ALLOWED.test(name)) return new NextResponse(null, { status: 404 });
 	try {
 		const data = readFileSync(dataPath("branding", name));
+		// A CDN would otherwise keep an old tab icon for hours after a new upload.
+		const cache = name === "favicon.ico" ? { "cache-control": "private, no-cache" } : {};
 		return new NextResponse(new Uint8Array(data), {
-			headers: { ...headers, "content-type": imageType(data)?.mime || "application/octet-stream" },
+			headers: { ...headers, ...cache, "content-type": imageType(data)?.mime || "application/octet-stream" },
 		});
 	} catch {
 		return new NextResponse(null, { status: 404 });
