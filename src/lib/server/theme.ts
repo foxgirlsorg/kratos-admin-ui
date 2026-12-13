@@ -1,4 +1,4 @@
-import { readFileSync, rmSync } from "node:fs";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 import { DEFAULT_STYLESHEET } from "./sign-in-style";
 import { dataPath, readJson, writeData } from "./store";
 
@@ -58,6 +58,16 @@ export function writeStylesheet(css: string) {
 
 const rgba = (hex: string, alpha: number) => `rgb(${[1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)).join(" ")} / ${alpha})`;
 
+/** Rules for the uploaded pictures; without an upload the page is plain and the card has no logo gap. */
+function pictures(shade: string, canvas: string): string {
+	const background = existsSync(dataPath("branding", "background.webp"))
+		? `/* Sized to the largest viewport, so the picture holds still while a phone's address bar slides. */
+body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none; background: linear-gradient(${shade}, ${shade}), ${canvas} url(/branding/background.webp) center / cover no-repeat; }`
+		: "";
+	const logo = existsSync(dataPath("branding", "logo-dark.png")) ? "" : `[data-testid$="-auth-card"] h2::before { display: none; }`;
+	return `${background}\n${logo}`;
+}
+
 /** The stylesheet the sign-in pages load: the deployment's base file, then these choices, then custom CSS. */
 export function renderTheme(theme: Theme): string {
 	const shade = rgba(theme.canvas, theme.overlay);
@@ -74,8 +84,7 @@ export function renderTheme(theme: Theme): string {
   --ory-theme-text-def: ${theme.text};
 }
 body { background: ${theme.canvas}; color: ${theme.text}; }
-/* Sized to the largest viewport, so the picture holds still while a phone's address bar slides. */
-body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none; background: linear-gradient(${shade}, ${shade}), ${theme.canvas} url(/branding/background.webp) center / cover no-repeat; }
+${pictures(shade, theme.canvas)}
 [data-testid$="-auth-card"], .auth-container [class*="ory_elements__card__1t5ly150"] { background: ${theme.card} !important; }
 .auth-container button[name="method"] { background: ${theme.accent} !important; }
 .auth-container h2 { color: ${theme.text} !important; }
