@@ -1,5 +1,7 @@
 "use client";
 
+import { ClientSecret } from "@/features/oauth2-clients/components/ClientSecret";
+
 import {
 	Apps as AppsIcon,
 	ArrowBack as ArrowBackIcon,
@@ -11,7 +13,6 @@ import {
 } from "@mui/icons-material";
 import { useRouter } from "next/navigation";
 import { use, useMemo, useState } from "react";
-import { StatusBadge } from "@/components";
 import { ErrorState, LoadingState } from "@/components/feedback";
 import { ActionBar, ProtectedPage } from "@/components/layout";
 import {
@@ -151,7 +152,13 @@ export default function OAuth2ClientDetailPage({ params }: Props) {
 												</IconButton>
 											</Tooltip>
 										)}
-										{clientType && <StatusBadge status={clientType.toLowerCase() === "public" ? "active" : "inactive"} label={clientType} />}
+										{clientType && (
+											<Chip
+												size="small"
+												variant="outlined"
+												label={clientType === "public" ? "No secret (browser or phone app)" : "Has a secret (server app)"}
+											/>
+										)}
 									</Box>
 								</>
 							)}
@@ -328,47 +335,15 @@ export default function OAuth2ClientDetailPage({ params }: Props) {
 
 					{/* Sidebar */}
 					<Grid size={{ xs: 12, lg: 4 }}>
-						{/* Client Credentials */}
-						{client?.client_secret && (
+						{/* Hydra never returns the secret, so the card goes by the kind of client. */}
+						{client && client.token_endpoint_auth_method !== "none" && (
 							<Card sx={{ mb: 3 }}>
 								<CardContent>
 									<Typography variant="h6" gutterBottom sx={{ display: "flex", alignItems: "center", gap: 1 }}>
 										<SecurityIcon />
-										Client Credentials
+										Client secret
 									</Typography>
-									<Box sx={{ mb: 2 }}>
-										<Typography variant="subtitle2" color="text.secondary">
-											Client ID
-										</Typography>
-										<Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-											<Typography variant="body2" sx={{ fontFamily: "monospace", wordBreak: "break-all" }}>
-												{client.client_id}
-											</Typography>
-											<Tooltip title={copiedField === "client_id_sidebar" ? "Copied!" : "Copy"}>
-												<IconButton size="small" onClick={() => copyToClipboard(client.client_id!, "client_id_sidebar")}>
-													<CopyIcon fontSize="small" />
-												</IconButton>
-											</Tooltip>
-										</Box>
-									</Box>
-									<Box>
-										<Typography variant="subtitle2" color="text.secondary">
-											Client Secret
-										</Typography>
-										<Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-											<Typography variant="body2" sx={{ fontFamily: "monospace" }}>
-												{"•".repeat(32)}
-											</Typography>
-											<Tooltip title="Client secret is hidden for security">
-												<IconButton size="small" disabled>
-													<CopyIcon fontSize="small" />
-												</IconButton>
-											</Tooltip>
-										</Box>
-										<Typography variant="caption" color="text.secondary">
-											Secret cannot be displayed for security reasons
-										</Typography>
-									</Box>
+									<ClientSecret clientId={client.client_id!} />
 								</CardContent>
 							</Card>
 						)}
