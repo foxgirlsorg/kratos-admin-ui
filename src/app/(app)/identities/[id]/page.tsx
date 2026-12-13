@@ -1,5 +1,7 @@
 "use client";
 
+import { IdentityRoles } from "@/features/roles/IdentityRoles";
+
 import { ArrowBack, Block, CheckCircleOutline, Delete, DeleteSweep, Edit, Key, Link as LinkIcon, Lock, Person, Refresh } from "@mui/icons-material";
 import { useTheme } from "@mui/material/styles";
 import { useParams, useRouter } from "next/navigation";
@@ -354,6 +356,10 @@ export default function IdentityDetailPage() {
 								)}
 							</CardContent>
 						</Card>
+					</Grid>
+
+					<Grid size={{ xs: 12 }}>
+						<IdentityRoles identityId={identity.id} onSaved={() => refetch()} />
 					</Grid>
 
 					{/* Credentials Section */}
