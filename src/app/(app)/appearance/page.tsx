@@ -9,7 +9,7 @@ import { ProviderIconsCard } from "@/features/users/ProviderIconsCard";
 import type { Theme } from "@/lib/server/theme";
 
 const COLORS = [
-	["accent", "Buttons"],
+	["accent", "Accent: buttons, links, highlights"],
 	["canvas", "Page background"],
 	["card", "Card"],
 	["text", "Text"],
@@ -57,6 +57,12 @@ export default function AppearancePage() {
 						<Card elevation={0} sx={{ border: 1, borderColor: "divider" }}>
 							<CardContent>
 								<Stack spacing={3}>
+									<TextField
+										label="Name"
+										helperText="Shown in this panel's header and browser tab"
+										value={theme.name}
+										onChange={(e) => set("name", e.target.value)}
+									/>
 									<TextField
 										label="Card heading"
 										helperText="Leave empty to keep each page's own heading"

@@ -7,6 +7,7 @@ interface AuthStoreState {
 	user: AuthUser | null;
 	publicUrl: string;
 	signOutPath: string;
+	brand: string;
 	isLoading: boolean;
 	load: () => Promise<void>;
 	logout: () => Promise<void>;
@@ -16,6 +17,7 @@ export const useAuthStore = create<AuthStoreState>()((set, get) => ({
 	user: null,
 	publicUrl: "",
 	signOutPath: "",
+	brand: "",
 	isLoading: true,
 
 	load: async () => {
@@ -25,7 +27,7 @@ export const useAuthStore = create<AuthStoreState>()((set, get) => ({
 			return;
 		}
 		const me = await response.json();
-		set({ user: { ...me, role: UserRole.ADMIN }, publicUrl: me.publicUrl, signOutPath: me.signOutPath, isLoading: false });
+		set({ user: { ...me, role: UserRole.ADMIN }, publicUrl: me.publicUrl, signOutPath: me.signOutPath, brand: me.brand, isLoading: false });
 	},
 
 	logout: async () => {

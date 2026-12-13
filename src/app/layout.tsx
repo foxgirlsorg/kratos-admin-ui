@@ -3,6 +3,8 @@ import { Inter } from "next/font/google";
 import "@/styles/globals.css";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v14-appRouter";
 import Providers from "@/providers/Providers";
+import { withBase } from "@/lib/base-path";
+import { readTheme, textOn } from "@/lib/server/theme";
 import ThemeRegistry from "@/providers/ThemeRegistry";
 
 const inter = Inter({
@@ -10,30 +12,29 @@ const inter = Inter({
 	display: "swap",
 });
 
-export const metadata: Metadata = {
-	title: "Foxgirls SSO admin",
-	description: "Accounts, sessions and services for the sign-in server",
-	icons: {
-		icon: [
-			{ url: "/favicon.svg", type: "image/svg+xml" },
-			{ url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
-			{ url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
-		],
-		apple: { url: "/favicon-192x192.png", sizes: "192x192", type: "image/png" },
-		other: [{ rel: "icon", url: "/favicon.ico" }],
-	},
-};
+// The name, accent and icon are set under Appearance, so they are read on each request.
+export const dynamic = "force-dynamic";
+
+export function generateMetadata(): Metadata {
+	return {
+		title: `${readTheme().name} admin`,
+		description: "Accounts, sessions and services for the sign-in server",
+		icons: { icon: withBase("/branding/favicon.ico") },
+	};
+}
 
 export default function RootLayout({
 	children,
 }: Readonly<{
 	children: React.ReactNode;
 }>) {
+	const { accent } = readTheme();
+
 	return (
 		<html lang="en" className={inter.className}>
 			<body suppressHydrationWarning={true}>
 				<AppRouterCacheProvider options={{ enableCssLayer: true }}>
-					<ThemeRegistry>
+					<ThemeRegistry accent={accent} onAccent={textOn(accent)}>
 						<Providers>{children}</Providers>
 					</ThemeRegistry>
 				</AppRouterCacheProvider>

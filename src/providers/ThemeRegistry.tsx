@@ -11,12 +11,12 @@ const inter = Inter({ subsets: ["latin"], display: "swap" });
 
 const flat = { backgroundImage: "none", boxShadow: "none" };
 
-export default function ThemeRegistry({ children }: { children: React.ReactNode }) {
+export default function ThemeRegistry({ children, accent, onAccent }: { children: React.ReactNode; accent: string; onAccent: string }) {
 	const [theme] = useState(() =>
 		createTheme({
 			palette: {
 				mode: "dark",
-				primary: { main: t.text, contrastText: t.ground },
+				primary: { main: accent, contrastText: onAccent },
 				secondary: { main: t.muted, contrastText: t.ground },
 				success: { main: t.positive },
 				error: { main: t.negative },
@@ -43,7 +43,7 @@ export default function ThemeRegistry({ children }: { children: React.ReactNode 
 				MuiButton: { defaultProps: { disableElevation: true }, styleOverrides: { root: { minHeight: 36 } } },
 				MuiButtonBase: {
 					defaultProps: { disableRipple: true },
-					styleOverrides: { root: { "&.Mui-focusVisible": { outline: `2px solid ${t.text}`, outlineOffset: 2 } } },
+					styleOverrides: { root: { "&.Mui-focusVisible": { outline: `2px solid ${accent}`, outlineOffset: 2 } } },
 				},
 				MuiOutlinedInput: {
 					styleOverrides: {
@@ -53,6 +53,8 @@ export default function ThemeRegistry({ children }: { children: React.ReactNode 
 						},
 					},
 				},
+				MuiListItemButton: { styleOverrides: { root: { "&.Mui-selected .MuiListItemIcon-root": { color: accent } } } },
+				MuiLink: { styleOverrides: { root: { color: accent } } },
 				MuiChip: { styleOverrides: { root: { borderRadius: 4, fontWeight: 500 } } },
 				MuiTableCell: {
 					styleOverrides: {
@@ -72,6 +74,7 @@ export default function ThemeRegistry({ children }: { children: React.ReactNode 
 							"--DataGrid-rowBorderColor": t.border,
 							"& .MuiDataGrid-columnHeaderTitle": { color: t.faint, fontSize: "0.75rem", fontWeight: 500 },
 							"& .MuiDataGrid-columnSeparator": { display: "none" },
+							"& a": { color: accent },
 							// one- and two-line cells line up on the same middle
 							"& .MuiDataGrid-cell": { display: "flex", alignItems: "center" },
 							"& .MuiDataGrid-row:hover": { backgroundColor: t.raised, cursor: "pointer" },

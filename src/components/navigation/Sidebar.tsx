@@ -16,6 +16,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Box, List, ListItemButton, ListItemIcon, ListItemText, Typography } from "@/components/ui";
 import { UserRole, useLogout, useUser } from "@/features/auth";
+import { useAuthStore } from "@/features/auth/hooks/useAuth";
+import { withBase } from "@/lib/base-path";
 import { useHydraEnabled } from "@/features/settings/hooks/useSettings";
 import { UserAvatar } from "@/features/users/UserCell";
 
@@ -46,11 +48,12 @@ const setupNavItems: NavItem[] = [
 export const sidebarWidth = 220;
 
 export function Brand() {
+	const name = useAuthStore((state) => state.brand);
 	return (
 		<Box sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>
-			<MuiBox component="img" src="/branding/logo-dark.png" alt="" sx={{ width: 24, height: 24, objectFit: "contain" }} />
+			<MuiBox component="img" src={withBase("/branding/logo-dark.png")} alt="" sx={{ width: 24, height: 24, objectFit: "contain" }} />
 			<Typography variant="heading" size="sm" sx={{ m: 0 }}>
-				Foxgirls SSO
+				{name}
 			</Typography>
 		</Box>
 	);

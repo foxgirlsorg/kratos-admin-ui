@@ -3,6 +3,7 @@ import { DEFAULT_STYLESHEET } from "./sign-in-style";
 import { dataPath, readJson, writeData } from "./store";
 
 export interface Theme {
+	name: string;
 	heading: string;
 	accent: string;
 	canvas: string;
@@ -13,8 +14,9 @@ export interface Theme {
 }
 
 export const DEFAULT_THEME: Theme = {
+	name: "SSO",
 	heading: "",
-	accent: "#e5e5e5",
+	accent: "#f08a3e",
 	canvas: "#0a0a0a",
 	card: "#171717",
 	text: "#fafafa",
@@ -30,6 +32,10 @@ export function cleanTheme(input: Partial<Theme>): Theme {
 	const color = (value: unknown, fallback: string) => (typeof value === "string" && COLOR.test(value) ? value : fallback);
 	const overlay = Number(input.overlay);
 	return {
+		name:
+			String(input.name || "")
+				.trim()
+				.slice(0, 40) || DEFAULT_THEME.name,
 		heading: String(input.heading || "").slice(0, 80),
 		accent: color(input.accent, DEFAULT_THEME.accent),
 		canvas: color(input.canvas, DEFAULT_THEME.canvas),
@@ -57,6 +63,14 @@ export function writeStylesheet(css: string) {
 }
 
 const rgba = (hex: string, alpha: number) => `rgb(${[1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)).join(" ")} / ${alpha})`;
+
+/** Black or white, whichever reads better on the colour. */
+export function textOn(hex: string): string {
+	const [r, g, b] = [1, 3, 5]
+		.map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255)
+		.map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+	return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.18 ? "#14100c" : "#ffffff";
+}
 
 /** Rules for the uploaded pictures; without an upload the page is plain and the card has no logo gap. */
 function pictures(shade: string, canvas: string): string {
@@ -99,6 +113,7 @@ export function renderTheme(theme: Theme): string {
 :root, body {
   --ory-theme-accent-def: ${theme.accent};
   --ory-theme-accent-emphasis: ${theme.accent};
+  --ory-theme-foreground-on-accent: ${textOn(theme.accent)};
   --ory-theme-background-canvas: ${theme.canvas};
   --ory-theme-background-surface: ${theme.card};
   --ory-theme-foreground-def: ${theme.text};
@@ -107,7 +122,9 @@ export function renderTheme(theme: Theme): string {
 body { background: ${theme.canvas}; color: ${theme.text}; }
 ${pictures(shade, theme.canvas)}
 [data-testid$="-auth-card"], .auth-container [class*="ory_elements__card__1t5ly150"] { background: ${theme.card} !important; }
-.auth-container button[name="method"] { background: ${theme.accent} !important; }
+.auth-container button[name="method"] { background: ${theme.accent} !important; color: ${textOn(theme.accent)} !important; }
+.auth-container a, [data-testid="forgot-password-link"]:hover { color: ${theme.accent}; }
+.auth-container input:focus-visible, .auth-container button:focus-visible { outline: 2px solid ${theme.accent} !important; outline-offset: 2px; }
 .auth-container h2 { color: ${theme.text} !important; }
 ${providerIcons()}
 ${heading}
