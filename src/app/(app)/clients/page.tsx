@@ -9,10 +9,11 @@ import {
 	Settings as SettingsIcon,
 	Visibility as ViewIcon,
 } from "@mui/icons-material";
+import { Avatar } from "@mui/material";
 import { DataGrid, type GridColDef, type GridRenderCellParams } from "@mui/x-data-grid";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { ErrorState, StatStrip } from "@/components";
+import { ErrorState } from "@/components";
 import { SearchBar } from "@/components/forms";
 import { ActionBar, PageHeader, ProtectedPage, SectionCard } from "@/components/layout";
 import { Box, Card, Chip, Dialog, DialogActions, DialogContent, EmptyState, IconButton, Menu, MenuItem, Typography } from "@/components/ui";
@@ -20,6 +21,14 @@ import { formatClientId, getClientType, transformOAuth2ClientForTable, useAllOAu
 import { useHydraEnabled } from "@/features/settings/hooks/useSettings";
 import { useDialog } from "@/hooks";
 import type { OAuth2Client } from "@/services/hydra";
+
+const hostOf = (url?: string) => {
+	try {
+		return url ? new URL(url).host : "";
+	} catch {
+		return url || "";
+	}
+};
 
 export default function OAuth2ClientsPage() {
 	const router = useRouter();
@@ -97,74 +106,46 @@ export default function OAuth2ClientsPage() {
 		setClientToDelete(null);
 	};
 
-	// Table columns
+	// Table columns: what someone looking for a service needs; the OAuth2 details are on its own page
 	const columns: GridColDef[] = [
 		{
 			field: "displayName",
-			headerName: "Client Name",
+			headerName: "Service",
 			flex: 1,
-			minWidth: 200,
+			minWidth: 260,
 			renderCell: (params: GridRenderCellParams) => (
-				<Box>
-					<Typography variant="body" sx={{ fontWeight: 500 }}>
-						{params.value}
-					</Typography>
-					<Typography variant="code" sx={{ fontSize: "0.75rem" }}>
-						{formatClientId(params.row.id)}
-					</Typography>
+				<Box sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 0 }}>
+					<Avatar variant="rounded" src={(params.row as OAuth2Client).logo_uri || undefined} alt="" sx={{ width: 32, height: 32 }}>
+						{String(params.value).charAt(0).toUpperCase()}
+					</Avatar>
+					<Box sx={{ minWidth: 0, lineHeight: 1.35 }}>
+						<Box sx={{ fontWeight: 500 }}>{params.value}</Box>
+						<Box sx={{ fontSize: "0.75rem", color: "text.disabled" }}>{formatClientId(params.row.id)}</Box>
+					</Box>
 				</Box>
 			),
 		},
 		{
-			field: "grantTypesList",
-			headerName: "Grant Types",
+			field: "address",
+			headerName: "Address",
 			flex: 1,
-			minWidth: 250,
-			renderCell: (params: GridRenderCellParams) => (
-				<Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
-					{params.value?.slice(0, 2).map((grantType: string) => (
-						<Chip key={grantType} variant="tag" label={grantType.replace("_", " ")} />
-					))}
-					{params.value?.length > 2 && <Chip variant="tag" label={`+${params.value.length - 2}`} />}
-				</Box>
-			),
+			minWidth: 220,
+			valueGetter: (_value, row) => hostOf((row as OAuth2Client).redirect_uris?.[0]),
 		},
 		{
-			field: "scopeList",
-			headerName: "Scopes",
-			flex: 1,
-			minWidth: 200,
-			renderCell: (params: GridRenderCellParams) => (
-				<Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
-					{params.value?.slice(0, 3).map((scope: string) => (
-						<Chip key={scope} variant="role" label={scope} />
-					))}
-					{params.value?.length > 3 && <Chip variant="tag" label={`+${params.value.length - 3}`} />}
-				</Box>
-			),
-		},
-		{
-			field: "client_secret",
+			field: "kind",
 			headerName: "Type",
-			width: 120,
-			renderCell: (params: GridRenderCellParams) => {
-				const clientType = getClientType(params.row as OAuth2Client);
-				return <Chip variant={clientType === "confidential" ? "role" : "tag"} label={clientType} />;
-			},
-		},
-		{
-			field: "createdDate",
-			headerName: "Created",
-			width: 120,
-			renderCell: (params: GridRenderCellParams) => <Typography variant="label">{params.value || "Unknown"}</Typography>,
+			width: 220,
+			valueGetter: (_value, row) => (getClientType(row as OAuth2Client) === "public" ? "No secret (browser app)" : "Has a secret (server app)"),
 		},
 		{
 			field: "actions",
-			headerName: "Actions",
-			width: 80,
+			headerName: "",
+			width: 64,
 			sortable: false,
+			disableColumnMenu: true,
 			renderCell: (params: GridRenderCellParams) => (
-				<IconButton size="small" onClick={(event) => handleMenuClick(event, params.row.id)}>
+				<IconButton size="small" aria-label="Actions" onClick={(event) => handleMenuClick(event, params.row.id)}>
 					<MoreVertIcon />
 				</IconButton>
 			),
@@ -199,11 +180,11 @@ export default function OAuth2ClientsPage() {
 			<Box>
 				<PageHeader
 					title="Services"
-					subtitle="Applications that sign in through this server (OAuth2 clients)"
+					subtitle="Apps and sites that let people sign in with their account here"
 					actions={
 						<ActionBar
 							primaryAction={{
-								label: "Create Client",
+								label: "Add service",
 								icon: <AddIcon />,
 								onClick: () => router.push("/clients/create"),
 							}}
@@ -211,26 +192,15 @@ export default function OAuth2ClientsPage() {
 					}
 				/>
 
-				<Box sx={{ mb: 3 }}>
-					<StatStrip
-						items={[
-							{ label: "Services", value: clientsData?.totalCount || 0 },
-							{ label: "Public", value: clients.filter((c) => getClientType(c) === "public").length },
-							{ label: "Confidential", value: clients.filter((c) => getClientType(c) === "confidential").length },
-							{ label: "Use authorization code", value: clients.filter((c) => c.grant_types?.includes("authorization_code")).length },
-						]}
-					/>
-				</Box>
-
 				{/* Search */}
 				<SectionCard sx={{ mb: 3 }}>
-					<SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="Search clients by name, ID, or owner..." />
+					<SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="Search services" />
 				</SectionCard>
 
 				{/* Error Display */}
 				{error && (
 					<Box sx={{ mb: 3 }}>
-						<ErrorState variant="inline" message={`Failed to load OAuth2 clients: ${error.message}`} />
+						<ErrorState variant="inline" message={`Failed to load services: ${error.message}`} />
 					</Box>
 				)}
 
@@ -241,6 +211,7 @@ export default function OAuth2ClientsPage() {
 						columns={columns}
 						loading={isLoading}
 						autoHeight
+						rowHeight={60}
 						disableRowSelectionOnClick
 						onRowClick={(params) => router.push(`/clients/${params.row.id}`)}
 						initialState={{
@@ -258,17 +229,19 @@ export default function OAuth2ClientsPage() {
 						View Details
 					</MenuItem>
 					<MenuItem icon={<EditIcon fontSize="small" />} onClick={() => selectedClient && handleEdit(selectedClient)}>
-						Edit Client
+						Edit service
 					</MenuItem>
 					<MenuItem icon={<DeleteIcon fontSize="small" />} onClick={() => selectedClient && handleDeleteClick(selectedClient)}>
-						Delete Client
+						Delete service
 					</MenuItem>
 				</Menu>
 
 				{/* Delete Confirmation Dialog */}
-				<Dialog open={deleteDialogOpen} onClose={handleDeleteCancel} title="Delete OAuth2 Client">
+				<Dialog open={deleteDialogOpen} onClose={handleDeleteCancel} title="Delete service">
 					<DialogContent>
-						<Typography variant="body">Are you sure you want to delete this OAuth2 client? This action cannot be undone.</Typography>
+						<Typography variant="body">
+							Are you sure you want to delete this service? People will no longer be able to sign in to it. This cannot be undone.
+						</Typography>
 					</DialogContent>
 					<DialogActions>
 						<ActionBar

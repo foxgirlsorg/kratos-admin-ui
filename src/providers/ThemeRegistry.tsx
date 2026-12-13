@@ -54,7 +54,12 @@ export default function ThemeRegistry({ children }: { children: React.ReactNode 
 					},
 				},
 				MuiChip: { styleOverrides: { root: { borderRadius: 4, fontWeight: 500 } } },
-				MuiTableCell: { styleOverrides: { root: { borderColor: t.border }, head: { color: t.faint, fontSize: "0.75rem", fontWeight: 500 } } },
+				MuiTableCell: {
+					styleOverrides: {
+						root: { borderColor: t.border, verticalAlign: "middle" },
+						head: { color: t.faint, fontSize: "0.75rem", fontWeight: 500 },
+					},
+				},
 				MuiDialog: { styleOverrides: { paper: { border: `1px solid ${t.border}`, boxShadow: "0 12px 32px rgb(0 0 0 / 0.5)" } } },
 				MuiMenu: { styleOverrides: { paper: { backgroundColor: t.raised, boxShadow: "0 8px 24px rgb(0 0 0 / 0.5)" } } },
 				MuiTooltip: { styleOverrides: { tooltip: { backgroundColor: t.raised, color: t.text, fontSize: "0.8125rem" }, arrow: { color: t.raised } } },
@@ -67,6 +72,8 @@ export default function ThemeRegistry({ children }: { children: React.ReactNode 
 							"--DataGrid-rowBorderColor": t.border,
 							"& .MuiDataGrid-columnHeaderTitle": { color: t.faint, fontSize: "0.75rem", fontWeight: 500 },
 							"& .MuiDataGrid-columnSeparator": { display: "none" },
+							// one- and two-line cells line up on the same middle
+							"& .MuiDataGrid-cell": { display: "flex", alignItems: "center" },
 							"& .MuiDataGrid-row:hover": { backgroundColor: t.raised, cursor: "pointer" },
 						},
 					},
