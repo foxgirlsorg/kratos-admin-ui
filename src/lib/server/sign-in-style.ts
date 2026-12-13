@@ -24,7 +24,6 @@ export const DEFAULT_STYLESHEET = String.raw`/* Tinyauth-style, dark-only theme 
 
 .auth-container { justify-content: center; min-height: 100svh; box-sizing: border-box; padding: 1.5rem 1rem; gap: 0; }
 .auth-container > div:first-of-type { width: 100%; max-width: 24rem; }
-.ory-branding { display: none !important; }
 
 /* the card */
 [data-testid$="-auth-card"], .auth-container [class*="ory_elements__card__1t5ly150"] {
