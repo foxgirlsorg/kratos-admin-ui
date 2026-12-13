@@ -14,6 +14,8 @@ const COLORS = [
 	["text", "Text"],
 ] as const;
 
+type Appearance = Theme & { stylesheet: string; defaultStylesheet: string };
+
 const UPLOADS = [
 	["logo", "Logo"],
 	["background", "Background picture"],
@@ -21,18 +23,18 @@ const UPLOADS = [
 ] as const;
 
 export default function AppearancePage() {
-	const [theme, setTheme] = useState<Theme | null>(null);
+	const [theme, setTheme] = useState<Appearance | null>(null);
 	const [message, setMessage] = useState<{ severity: "success" | "error"; text: string } | null>(null);
 	const publicUrl = useAuthStore((state) => state.publicUrl);
 
 	const fail = (error: Error) => setMessage({ severity: "error", text: error.message });
 	useEffect(() => {
-		call<Theme>("/api/customization").then(setTheme, (error) => setMessage({ severity: "error", text: error.message }));
+		call<Appearance>("/api/customization").then(setTheme, (error) => setMessage({ severity: "error", text: error.message }));
 	}, []);
 
-	const set = <K extends keyof Theme>(key: K, value: Theme[K]) => setTheme((current) => current && { ...current, [key]: value });
+	const set = <K extends keyof Appearance>(key: K, value: Appearance[K]) => setTheme((current) => current && { ...current, [key]: value });
 	const save = () =>
-		call<Theme>("/api/customization", "PUT", theme).then((saved) => {
+		call<Appearance>("/api/customization", "PUT", theme).then((saved) => {
 			setTheme(saved);
 			setMessage({ severity: "success", text: "Saved. Pages pick it up within a minute." });
 		}, fail);
@@ -80,6 +82,27 @@ export default function AppearancePage() {
 										onChange={(e) => set("customCss", e.target.value)}
 										slotProps={{ htmlInput: { style: { fontFamily: "monospace" } } }}
 									/>
+									<Box>
+										<TextField
+											label="Stylesheet"
+											helperText="The pages' whole look. The colours above and the custom CSS apply on top of it."
+											fullWidth
+											multiline
+											minRows={8}
+											maxRows={20}
+											value={theme.stylesheet}
+											onChange={(e) => set("stylesheet", e.target.value)}
+											slotProps={{ htmlInput: { style: { fontFamily: "monospace", fontSize: 13 } } }}
+										/>
+										<Button
+											sx={{ mt: 1 }}
+											color="secondary"
+											disabled={theme.stylesheet === theme.defaultStylesheet}
+											onClick={() => set("stylesheet", theme.defaultStylesheet)}
+										>
+											Restore default stylesheet
+										</Button>
+									</Box>
 									<Stack direction="row" spacing={2}>
 										<Button variant="contained" onClick={save}>
 											Save

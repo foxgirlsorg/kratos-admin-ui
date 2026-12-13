@@ -1,5 +1,6 @@
-import { readFileSync } from "node:fs";
-import { dataPath, readJson } from "./store";
+import { readFileSync, rmSync } from "node:fs";
+import { DEFAULT_STYLESHEET } from "./sign-in-style";
+import { dataPath, readJson, writeData } from "./store";
 
 export interface Theme {
 	heading: string;
@@ -39,19 +40,31 @@ export function cleanTheme(input: Partial<Theme>): Theme {
 	};
 }
 
+/** The stylesheet under the panel's choices: the saved one, or the default shipped with the panel. */
+export function readStylesheet(): string {
+	try {
+		return readFileSync(dataPath("base.css"), "utf8");
+	} catch {
+		return DEFAULT_STYLESHEET;
+	}
+}
+
+/** Saving the default keeps no copy, so later versions of it still apply. */
+export function writeStylesheet(css: string) {
+	const clean = css.replace(/\r\n/g, "\n").slice(0, 100_000);
+	if (!clean.trim() || clean.trim() === DEFAULT_STYLESHEET.trim()) rmSync(dataPath("base.css"), { force: true });
+	else writeData("base.css", clean);
+}
+
 const rgba = (hex: string, alpha: number) => `rgb(${[1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)).join(" ")} / ${alpha})`;
 
 /** The stylesheet the sign-in pages load: the deployment's base file, then these choices, then custom CSS. */
 export function renderTheme(theme: Theme): string {
-	let base = "";
-	try {
-		base = readFileSync(dataPath("base.css"), "utf8");
-	} catch {}
 	const shade = rgba(theme.canvas, theme.overlay);
 	const heading = theme.heading
 		? `.auth-container h2 { font-size: 0 !important; }\n.auth-container h2::after { content: ${JSON.stringify(theme.heading).replace(/</g, "\\3c ")}; font-size: 1.25rem; }`
 		: "";
-	return `${base}
+	return `${readStylesheet()}
 :root, body {
   --ory-theme-accent-def: ${theme.accent};
   --ory-theme-accent-emphasis: ${theme.accent};
@@ -60,7 +73,7 @@ export function renderTheme(theme: Theme): string {
   --ory-theme-foreground-def: ${theme.text};
   --ory-theme-text-def: ${theme.text};
 }
-body { background: ${theme.canvas}; }
+body { background: ${theme.canvas}; color: ${theme.text}; }
 /* Sized to the largest viewport, so the picture holds still while a phone's address bar slides. */
 body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none; background: linear-gradient(${shade}, ${shade}), ${theme.canvas} url(/branding/background.webp) center / cover no-repeat; }
 [data-testid$="-auth-card"], .auth-container [class*="ory_elements__card__1t5ly150"] { background: ${theme.card} !important; }
