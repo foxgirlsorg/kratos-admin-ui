@@ -24,7 +24,7 @@ export const useRoles = () => useQuery({ queryKey: ["roles"], queryFn: () => cal
 export function useRoleChange() {
 	const queryClient = useQueryClient();
 	return useMutation({
-		mutationFn: ({ method, body, query = "" }: { method: "POST" | "PUT" | "DELETE"; body?: unknown; query?: string }) =>
+		mutationFn: ({ method, body, query = "" }: { method: "POST" | "PUT" | "PATCH" | "DELETE"; body?: unknown; query?: string }) =>
 			call(`/api/roles${query}`, method, body),
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: ["roles"] });

@@ -9,6 +9,7 @@ import {
 	Checkbox,
 	Container,
 	IconButton,
+	MenuItem,
 	Stack,
 	Table,
 	TableBody,
@@ -58,6 +59,22 @@ export default function RolesPage() {
 									Save
 								</Button>
 							</Stack>
+							<TextField
+								select
+								size="small"
+								label="Role that opens this panel"
+								helperText="You can only pick a role you hold yourself"
+								value={data?.adminRole ?? ""}
+								disabled={!data || change.isPending}
+								onChange={(e) => change.mutate({ method: "PATCH", body: { adminRole: e.target.value } })}
+								sx={{ mt: 3, minWidth: 280 }}
+							>
+								{data?.roles.map((role) => (
+									<MenuItem key={role.name} value={role.name}>
+										{role.name}
+									</MenuItem>
+								))}
+							</TextField>
 							<Table size="small" sx={{ mt: 2 }}>
 								<TableBody>
 									{data?.roles.map((role) => (

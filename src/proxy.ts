@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { adminRole } from "@/lib/server/admin-role";
 import { env } from "@/lib/server/env";
 import { isLastAdmin, rolesOf } from "@/lib/server/kratos";
 import { checkAccess } from "@/lib/server/session";
@@ -27,7 +28,7 @@ async function locksEveryoneOut(method: string, path: string, body: string): Pro
 	if (method === "DELETE") return isLastAdmin(id);
 	if (method === "PUT") {
 		const next = JSON.parse(body || "{}");
-		const keeps = next.state !== "inactive" && rolesOf(next).includes(env.adminRole);
+		const keeps = next.state !== "inactive" && rolesOf(next).includes(adminRole());
 		return !keeps && (await isLastAdmin(id));
 	}
 	if (method === "PATCH") {
@@ -92,7 +93,7 @@ export async function proxy(request: NextRequest) {
 	const isApi = pathname.startsWith("/api/");
 	try {
 		const gate = await checkAccess(request.headers.get("cookie") || "");
-		if (gate.status === "forbidden") return refuse(403, `This panel needs the ${env.adminRole} role.`);
+		if (gate.status === "forbidden") return refuse(403, `This panel needs the ${adminRole()} role.`);
 		if (gate.status !== "ok") {
 			if (isApi) return refuse(401, "Sign in first.");
 			const login = new URL(`${env.publicUrl}/self-service/login/browser`);

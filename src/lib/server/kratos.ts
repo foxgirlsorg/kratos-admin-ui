@@ -1,3 +1,4 @@
+import { adminRole } from "./admin-role";
 import { env } from "./env";
 
 export interface Identity {
@@ -13,7 +14,7 @@ export const rolesOf = (identity: Identity): string[] => {
 	return Array.isArray(roles) ? roles.filter((role): role is string => typeof role === "string") : [];
 };
 
-export const isActiveAdmin = (identity: Identity) => identity.state !== "inactive" && rolesOf(identity).includes(env.adminRole);
+export const isActiveAdmin = (identity: Identity) => identity.state !== "inactive" && rolesOf(identity).includes(adminRole());
 
 async function admin<T>(path: string, init?: RequestInit): Promise<T> {
 	const response = await fetch(`${env.kratosAdmin}${path}`, {

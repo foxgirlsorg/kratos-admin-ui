@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { env } from "@/lib/server/env";
+import { adminRole, setAdminRole } from "@/lib/server/admin-role";
 import { isLastAdmin, listIdentities, rolesOf, setRoles } from "@/lib/server/kratos";
+import { checkAccess } from "@/lib/server/session";
 import { readJson, writeJson } from "@/lib/server/store";
 
 export const dynamic = "force-dynamic";
@@ -21,11 +22,11 @@ export async function GET() {
 		roles: rolesOf(identity),
 	}));
 	const roles = new Map(catalog().map((role) => [role.name, role.description]));
-	for (const name of [env.adminRole, ...identities.flatMap((identity) => identity.roles)]) {
+	for (const name of [adminRole(), ...identities.flatMap((identity) => identity.roles)]) {
 		if (!roles.has(name)) roles.set(name, "");
 	}
 	return NextResponse.json({
-		adminRole: env.adminRole,
+		adminRole: adminRole(),
 		roles: [...roles].map(([name, description]) => ({ name, description })).sort((a, b) => a.name.localeCompare(b.name)),
 		identities,
 	});
@@ -43,8 +44,8 @@ export async function POST(request: NextRequest) {
 export async function PUT(request: NextRequest) {
 	const { id, roles } = await request.json();
 	if (typeof id !== "string" || !Array.isArray(roles) || !roles.every((role) => NAME.test(role))) return bad("Invalid roles.");
-	if (!roles.includes(env.adminRole) && (await isLastAdmin(id))) {
-		return bad(`Refused: the last account with ${env.adminRole} must keep it.`, 409);
+	if (!roles.includes(adminRole()) && (await isLastAdmin(id))) {
+		return bad(`Refused: the last account with ${adminRole()} must keep it.`, 409);
 	}
 	await setRoles(id, [...new Set<string>(roles)]);
 	return NextResponse.json({ ok: true });
@@ -53,11 +54,23 @@ export async function PUT(request: NextRequest) {
 /** Delete a role and take it away from everyone. */
 export async function DELETE(request: NextRequest) {
 	const name = request.nextUrl.searchParams.get("name") || "";
-	if (name === env.adminRole) return bad("The panel's own role cannot be deleted.", 409);
+	if (name === adminRole()) return bad("The panel's own role cannot be deleted.", 409);
 	for (const identity of await listIdentities()) {
 		const roles = rolesOf(identity);
 		if (roles.includes(name)) await setRoles(identity.id, roles.filter((role) => role !== name));
 	}
 	writeJson("roles.json", catalog().filter((role) => role.name !== name));
+	return NextResponse.json({ ok: true });
+}
+
+/** Choose which role opens the panel. The person choosing must already hold it, so nobody locks themselves out. */
+export async function PATCH(request: NextRequest) {
+	const { adminRole: name } = await request.json();
+	if (!NAME.test(name || "")) return bad("Invalid role name.");
+	const gate = await checkAccess(request.headers.get("cookie") || "");
+	if (gate.status !== "ok" || !rolesOf(gate.identity).includes(name)) {
+		return bad(`Give yourself ${name} first, then select it.`, 409);
+	}
+	setAdminRole(name);
 	return NextResponse.json({ ok: true });
 }
