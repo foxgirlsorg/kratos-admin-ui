@@ -21,15 +21,12 @@ RUN bun run build
 FROM oven/bun:1-alpine AS runner
 WORKDIR /app
 
-RUN addgroup --system --gid 1001 nodejs
-RUN adduser --system --uid 1001 nextjs
-
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
 # A new volume mounted here takes this ownership, so the panel can write to it
-RUN mkdir -p /data && chown -R nextjs:nodejs /app /data
-USER nextjs
+RUN mkdir -p /data && chown -R bun:bun /app /data
+USER bun
 
 EXPOSE 3000
 
