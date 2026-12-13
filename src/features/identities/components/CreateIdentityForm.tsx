@@ -22,6 +22,7 @@ import {
 	createUISchema,
 	FieldTemplate,
 	ObjectFieldTemplate,
+	ProfileExtra,
 	SelectWidget,
 	SubmitButton,
 	TelWidget,
@@ -175,61 +176,65 @@ const CreateIdentityForm: React.FC<CreateIdentityFormProps> = ({ onSuccess, onCa
 							},
 						}}
 					>
-						<Form
-							schema={formSchema}
-							uiSchema={createUISchema(formSchema)}
-							formData={formData}
-							onChange={({ formData }) => setFormData(formData)}
-							onSubmit={handleSubmit}
-							validator={validator}
-							customValidate={(_, errors) => {
-								// Allow submission even with empty optional fields
-								return errors;
-							}}
-							widgets={widgets}
-							templates={templates}
-							disabled={createIdentityMutation.isPending}
-							showErrorList={false}
-							noHtml5Validate
-							className="rjsf"
-							onError={(errors) => {
-								console.error("Form validation errors:", errors);
-							}}
+						<ProfileExtra.Provider
+							value={
+								<TextField
+									label="Password (8+ characters)"
+									type="password"
+									autoComplete="new-password"
+									required
+									fullWidth
+									size="small"
+									value={password}
+									onChange={(e) => setPassword(e.target.value)}
+									error={password.length > 0 && !passwordOk}
+									disabled={createIdentityMutation.isPending}
+								/>
+							}
 						>
-							<TextField
-								label="Password"
-								type="password"
-								autoComplete="new-password"
-								required
-								fullWidth
-								value={password}
-								onChange={(e) => setPassword(e.target.value)}
-								error={password.length > 0 && !passwordOk}
-								helperText="At least 8 characters. Pass it to the user; they can change it on their account page."
+							<Form
+								schema={formSchema}
+								uiSchema={createUISchema(formSchema)}
+								formData={formData}
+								onChange={({ formData }) => setFormData(formData)}
+								onSubmit={handleSubmit}
+								validator={validator}
+								customValidate={(_, errors) => {
+									// Allow submission even with empty optional fields
+									return errors;
+								}}
+								widgets={widgets}
+								templates={templates}
 								disabled={createIdentityMutation.isPending}
-								sx={{ mt: 2 }}
-							/>
-							<Box
-								sx={{
-									display: "flex",
-									gap: 2,
-									justifyContent: "flex-end",
-									mt: 3,
+								showErrorList={false}
+								noHtml5Validate
+								className="rjsf"
+								onError={(errors) => {
+									console.error("Form validation errors:", errors);
 								}}
 							>
-								<Button variant="outlined" startIcon={<Cancel />} onClick={handleCancel} disabled={createIdentityMutation.isPending} type="button">
-									Cancel
-								</Button>
-								<Button
-									type="submit"
-									variant="primary"
-									startIcon={createIdentityMutation.isPending ? <Spinner variant="inline" size="small" /> : <Save />}
-									disabled={createIdentityMutation.isPending || !selectedSchemaId || !passwordOk}
+								<Box
+									sx={{
+										display: "flex",
+										gap: 2,
+										justifyContent: "flex-end",
+										mt: 3,
+									}}
 								>
-									{createIdentityMutation.isPending ? "Creating..." : "Add user"}
-								</Button>
-							</Box>
-						</Form>
+									<Button variant="outlined" startIcon={<Cancel />} onClick={handleCancel} disabled={createIdentityMutation.isPending} type="button">
+										Cancel
+									</Button>
+									<Button
+										type="submit"
+										variant="primary"
+										startIcon={createIdentityMutation.isPending ? <Spinner variant="inline" size="small" /> : <Save />}
+										disabled={createIdentityMutation.isPending || !selectedSchemaId || !passwordOk}
+									>
+										{createIdentityMutation.isPending ? "Creating..." : "Add user"}
+									</Button>
+								</Box>
+							</Form>
+						</ProfileExtra.Provider>
 					</Box>
 				)}
 

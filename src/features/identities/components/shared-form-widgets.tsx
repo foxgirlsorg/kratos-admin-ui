@@ -517,8 +517,12 @@ export const FieldTemplate: React.FC<FieldTemplateProps> = ({ children, descript
 	);
 };
 
+/** Something a form puts into the profile grid after the schema's own fields. */
+export const ProfileExtra = React.createContext<React.ReactNode>(null);
+
 // Custom Object Field Template for nested objects
 export const ObjectFieldTemplate: React.FC<ObjectFieldTemplateProps> = ({ title, description, properties }) => {
+	const extra = React.useContext(ProfileExtra);
 	return (
 		<Box sx={{ mb: 3 }}>
 			{title && (
@@ -547,6 +551,7 @@ export const ObjectFieldTemplate: React.FC<ObjectFieldTemplateProps> = ({ title,
 						{prop.content}
 					</Box>
 				))}
+				{title === "Profile" && extra}
 			</Box>
 		</Box>
 	);
