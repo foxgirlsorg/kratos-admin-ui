@@ -34,7 +34,8 @@ without changing them. Three optional pieces need more:
 - **Server settings** read and write `kratos/kratos.json` and `hydra/hydra.json`. YAML files are not edited;
   convert them to JSON first.
 - **Appearance** reaches the sign-in pages only if they link to the panel's stylesheet (below).
-- **Profile pictures** show when your identity schema has a `picture`, `avatar` or `avatar_url` trait.
+- **Profile pictures** show when your identity schema has a `picture`, `avatar` or `avatar_url` trait. With the `account.js` line below, users upload their own on the account page, through
+  `/branding/me/picture` on the SSO origin, so they never see the panel's address.
 
 With the panel on the same origin as Kratos, under `/admin`, and the Ory self-service UI behind nginx:
 
@@ -45,6 +46,7 @@ location / {
   proxy_pass http://ui:3000;
   proxy_set_header Accept-Encoding "";
   sub_filter "</head>" '<link rel="stylesheet" href="/branding/theme.css"></head>';
+  sub_filter "</body>" '<script src="/branding/account.js"></script></body>';
   sub_filter 'href="favico.png"' 'href="/branding/favicon.ico"';
   sub_filter_once off;
 }
