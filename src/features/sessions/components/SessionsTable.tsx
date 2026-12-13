@@ -11,6 +11,8 @@ interface SessionsTableProps {
 	isFetchingNextPage: boolean;
 	searchQuery: string;
 	onSessionClick?: (sessionId: string) => void;
+	/** On one person's page the column would only repeat their name. */
+	hideUser?: boolean;
 }
 
 // Helper functions for session data processing
@@ -40,7 +42,7 @@ const getTimeRemaining = (expiresAt: string): string | null => {
 };
 
 export const SessionsTable: React.FC<SessionsTableProps> = React.memo(
-	({ sessions, isLoading, isFetchingNextPage: _isFetchingNextPage, searchQuery, onSessionClick }) => {
+	({ sessions, isLoading, isFetchingNextPage: _isFetchingNextPage, searchQuery, onSessionClick, hideUser }) => {
 		// Define columns for the DataTable
 		const columns: DataTableColumn[] = useMemo(
 			() => [
@@ -103,7 +105,7 @@ export const SessionsTable: React.FC<SessionsTableProps> = React.memo(
 		return (
 			<DataTable
 				data={sessions}
-				columns={columns}
+				columns={hideUser ? columns.filter((column) => column.field !== "identity") : columns}
 				keyField="id"
 				loading={isLoading}
 				searchable={false} // Search is handled externally
