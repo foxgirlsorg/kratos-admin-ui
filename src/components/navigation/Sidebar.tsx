@@ -51,7 +51,11 @@ export function Brand() {
 	const name = useAuthStore((state) => state.brand);
 	return (
 		<Box sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>
-			<MuiBox component="img" src={withBase("/branding/logo-dark.png")} alt="" sx={{ width: 24, height: 24, objectFit: "contain" }} />
+			<MuiBox component="img" src={withBase("/branding/logo-dark.png")} alt=""
+				// No logo uploaded yet: show the name alone rather than a broken picture
+				onError={(event: React.SyntheticEvent<HTMLImageElement>) => event.currentTarget.remove()}
+				sx={{ width: 24, height: 24, objectFit: "contain" }}
+			/>
 			<Typography variant="heading" size="sm" sx={{ m: 0 }}>
 				{name}
 			</Typography>

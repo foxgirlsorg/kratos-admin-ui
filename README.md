@@ -19,22 +19,55 @@ curl -X PATCH http://kratos:4434/admin/identities/<id> -H 'Content-Type: applica
 
 ## Features
 
-- Identities, sessions, courier messages, identity schemas and a dashboard
-- Services (OAuth2 clients) with icon upload, and OAuth2 tokens
+- Users with pictures and usernames, their sign-in methods and connected accounts, sessions and the email log
+- Services (OAuth2 clients) with icon upload and secret regeneration, and OAuth2 tokens
 - Roles: a catalog, assignment per user, and the choice of which role opens the panel
 - Server settings: common Kratos and Hydra options, social providers, e-mail, every key of both
-  configuration schemas, identity schema and mapper files, and raw JSON
-- Appearance of the sign-in pages: heading, colors, custom CSS, logo, background and tab icon
+  configuration schemas, user field (identity schema) and mapper files, and raw JSON
+- Appearance: name, accent colour, logo, background, tab icon, sign-in provider icons, stylesheet and custom CSS
+
+## Adding it to an existing Kratos and Hydra
+
+The panel talks to the public and admin APIs, so it works with a running Kratos (and Hydra, if you use it)
+without changing them. Three optional pieces need more:
+
+- **Server settings** read and write `kratos/kratos.json` and `hydra/hydra.json`. YAML files are not edited;
+  convert them to JSON first.
+- **Appearance** reaches the sign-in pages only if they link to the panel's stylesheet (below).
+- **Profile pictures** show when your identity schema has a `picture`, `avatar` or `avatar_url` trait.
+
+With the panel on the same origin as Kratos, under `/admin`, and the Ory self-service UI behind nginx:
+
+```nginx
+location /admin     { proxy_pass http://panel:3000; }
+location /branding/ { proxy_pass http://panel:3000/admin/branding/; }
+location / {
+  proxy_pass http://ui:3000;
+  proxy_set_header Accept-Encoding "";
+  sub_filter "</head>" '<link rel="stylesheet" href="/branding/theme.css"></head>';
+  sub_filter 'href="favico.png"' 'href="/branding/favicon.ico"';
+  sub_filter_once off;
+}
+```
+
+Keep your existing `/self-service/`, `/sessions/whoami` and `/oauth2/` locations above `location /`.
 
 ## Running it
 
-The panel has to be served from the same origin as Kratos' public API, so it receives the session cookie.
-For example, behind one reverse proxy: build with `BASE_PATH=/admin`, send `/admin` to the panel and
-`/branding/` to `/admin/branding/`.
+By default the panel is served from the same origin as Kratos' public API, so it receives the session cookie:
+build with `BASE_PATH=/admin` and proxy it as above.
 
-To put the panel on another domain, where the Kratos cookie never arrives, give it an OAuth2 client and it signs in
-through Hydra (which still has Kratos do the signing in): set `PANEL_URL`, `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET`,
-and register `<panel>/auth/callback` as redirect URI and `<panel>/` as post-logout redirect URI, with `skip_consent`.
+To put the panel on its own domain, where the Kratos cookie never arrives, build with an empty `BASE_PATH` and give
+it an OAuth2 client, so it signs in through Hydra (which still has Kratos do the signing in):
+
+```bash
+hydra create client --endpoint http://hydra:4445 --name "Admin panel" \
+  --grant-type authorization_code --response-type code --scope openid --skip-consent \
+  --redirect-uri https://panel.example.com/auth/callback \
+  --post-logout-callback https://panel.example.com/
+```
+
+Put the returned id and secret in `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET`, and set `PANEL_URL`.
 The sign-in pages keep loading `/branding/` from the SSO origin.
 
 ```bash
@@ -78,7 +111,7 @@ Never expose the Kratos or Hydra admin ports; only the panel needs them.
 ```
 src/
 ├── app/                 # Next.js App Router pages
-│   └── (app)/          # Pages (dashboard, identities, roles, server settings, etc.)
+│   └── (app)/          # Pages (dashboard, users, roles, server settings, etc.)
 ├── components/         # Shared UI components
 ├── features/           # Feature modules (analytics, auth, identities, sessions, oauth2)
 ├── services/           # API services (Kratos, Hydra)
