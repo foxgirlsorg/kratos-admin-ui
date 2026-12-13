@@ -27,9 +27,8 @@ RUN adduser --system --uid 1001 nextjs
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
-RUN mkdir -p /data
-
-RUN chown -R nextjs:nodejs /app
+# A new volume mounted here takes this ownership, so the panel can write to it
+RUN mkdir -p /data && chown -R nextjs:nodejs /app /data
 USER nextjs
 
 EXPOSE 3000
