@@ -4,14 +4,6 @@ export enum UserRole {
 	VIEWER = "viewer",
 }
 
-export interface UserCredentials {
-	username: string;
-	password: string;
-	role: UserRole;
-	displayName: string;
-	email: string;
-}
-
 export interface AuthUser {
 	username: string;
 	role: UserRole;

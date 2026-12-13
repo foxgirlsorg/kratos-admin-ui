@@ -1,95 +1,46 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { withBase } from "@/lib/base-path";
 import { type AuthUser, UserRole } from "../types";
-import { findUserByCredentials, toAuthUser } from "../utils";
 
-// Define auth store interface
+// Access is decided on the server (src/proxy.ts). This store only mirrors who got in.
 interface AuthStoreState {
 	user: AuthUser | null;
-	isAuthenticated: boolean;
+	publicUrl: string;
 	isLoading: boolean;
-	login: (username: string, password: string) => Promise<boolean>;
-	logout: () => void;
-	hasPermission: (requiredRole: UserRole) => boolean;
-	setLoading: (isLoading: boolean) => void;
+	load: () => Promise<void>;
+	logout: () => Promise<void>;
 }
 
-// Create auth store with persistence
-export const useAuthStore = create<AuthStoreState>()(
-	persist(
-		(set, get) => ({
-			user: null,
-			isAuthenticated: false,
-			isLoading: true,
+export const useAuthStore = create<AuthStoreState>()((set, get) => ({
+	user: null,
+	publicUrl: "",
+	isLoading: true,
 
-			setLoading: (isLoading: boolean) => set({ isLoading }),
+	load: async () => {
+		const response = await fetch(withBase("/api/me"), { cache: "no-store" });
+		if (!response.ok) {
+			set({ user: null, isLoading: false });
+			return;
+		}
+		const me = await response.json();
+		set({ user: { ...me, role: UserRole.ADMIN }, publicUrl: me.publicUrl, isLoading: false });
+	},
 
-			login: async (username: string, password: string) => {
-				// Find user from our config
-				const userRecord = findUserByCredentials(username, password);
+	logout: async () => {
+		const response = await fetch(`${get().publicUrl}/self-service/logout/browser`, { headers: { accept: "application/json" } });
+		const flow = response.ok ? await response.json() : null;
+		window.location.assign(flow?.logout_url || `${get().publicUrl}/login`);
+	},
+}));
 
-				if (userRecord) {
-					const user = toAuthUser(userRecord);
-					set({ user, isAuthenticated: true });
-					return true;
-				}
-
-				return false;
-			},
-
-			logout: () => {
-				set({ user: null, isAuthenticated: false });
-			},
-
-			hasPermission: (requiredRole: UserRole) => {
-				const { user } = get();
-
-				if (!user) return false;
-
-				// Admin can access everything
-				if (user.role === UserRole.ADMIN) return true;
-
-				// Check if user has the required role
-				return user.role === requiredRole;
-			},
-		}),
-		{
-			name: "kratos-admin-auth",
-			partialize: (state) => ({
-				user: state.user,
-				isAuthenticated: state.isAuthenticated,
-			}),
-			onRehydrateStorage: () => (state) => {
-				// When storage is rehydrated, set loading to false
-				if (state) {
-					// Check if login should be disabled (for testing/screenshots)
-					const disableLogin = process.env.NEXT_PUBLIC_DISABLE_LOGIN === "true";
-
-					if (disableLogin && !state.isAuthenticated) {
-						// Auto-login as admin user
-						const adminUser = findUserByCredentials("admin", "admin123");
-						if (adminUser) {
-							const user = toAuthUser(adminUser);
-							state.user = user;
-							state.isAuthenticated = true;
-						}
-					}
-
-					state.setLoading(false);
-				}
-			},
-		},
-	),
-);
-
-// Hooks for easier access to auth store
 export const useUser = () => useAuthStore((state) => state.user);
-export const useIsAuthenticated = () => useAuthStore((state) => state.isAuthenticated);
+export const useIsAuthenticated = () => useAuthStore((state) => !!state.user);
 export const useIsAuthLoading = () => useAuthStore((state) => state.isLoading);
-export const useLogin = () => useAuthStore((state) => state.login);
 export const useLogout = () => useAuthStore((state) => state.logout);
-export const useHasPermission = () => useAuthStore((state) => state.hasPermission);
+export const useHasPermission = () => {
+	const user = useUser();
+	return (_requiredRole: UserRole) => !!user;
+};
 
-export type { AuthUser, UserCredentials } from "../types";
-// Re-export types for easier access
+export type { AuthUser } from "../types";
 export { UserRole } from "../types";

@@ -1,179 +1,119 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { decryptApiKey } from "@/lib/crypto-edge";
+import { env } from "@/lib/server/env";
+import { isLastAdmin, rolesOf } from "@/lib/server/kratos";
+import { checkAccess } from "@/lib/server/session";
 
-async function proxyToService(request: NextRequest, baseUrl: string, pathPrefix: string, serviceName: string): Promise<NextResponse> {
-	try {
-		const targetPath = request.nextUrl.pathname.replace(pathPrefix, "");
-		const targetUrl = `${baseUrl}${targetPath}${request.nextUrl.search}`;
+// Upstream addresses come from the environment only. Nothing sent by the browser can change them.
+const UPSTREAMS = [
+	{ prefix: "/api/kratos-admin/", target: () => env.kratosAdmin, forwardCookie: false },
+	{ prefix: "/api/kratos/", target: () => env.kratosPublic, forwardCookie: true },
+	{ prefix: "/api/hydra-admin/", target: () => env.hydraAdmin, forwardCookie: false },
+	{ prefix: "/api/hydra/", target: () => env.hydraPublic, forwardCookie: false },
+];
 
-		const requestHeaders = new Headers(request.headers);
+// The login page loads these before anyone is signed in.
+const isPublic = (path: string) => path.startsWith("/branding/") || /^\/favicon[\w-]*\.(ico|png|svg)$/.test(path);
 
-		["x-forwarded", "x-real-ip"].forEach((prefix) => {
-			for (const key of [...requestHeaders.keys()]) {
-				if (key.startsWith(prefix)) requestHeaders.delete(key);
-			}
-		});
+const refuse = (status: number, message: string) => NextResponse.json({ error: { code: status, message } }, { status });
 
-		for (const h of ["host", "connection", "upgrade"]) {
-			requestHeaders.delete(h);
-		}
+const LOCKOUT = "Refused: this is the last account that can open the panel.";
 
-		let authorizationHeader: string | undefined;
-		if (serviceName === "Kratos") {
-			const kratosApiKeyEncrypted =
-				request.cookies.get("kratos-api-key")?.value || request.headers.get("x-kratos-api-key") || process.env.KRATOS_API_KEY || undefined;
-			if (kratosApiKeyEncrypted) {
-				// Decrypt the API key (handles both encrypted and plain text values)
-				const kratosApiKey = await decryptApiKey(kratosApiKeyEncrypted);
-				if (kratosApiKey) {
-					authorizationHeader = `Bearer ${kratosApiKey}`;
-				}
-			}
-		} else if (serviceName === "Hydra") {
-			const hydraApiKeyEncrypted =
-				request.cookies.get("hydra-api-key")?.value || request.headers.get("x-hydra-api-key") || process.env.HYDRA_API_KEY || undefined;
-			if (hydraApiKeyEncrypted) {
-				// Decrypt the API key (handles both encrypted and plain text values)
-				const hydraApiKey = await decryptApiKey(hydraApiKeyEncrypted);
-				if (hydraApiKey) {
-					authorizationHeader = `Bearer ${hydraApiKey}`;
-				}
-			}
-		}
-
-		if (authorizationHeader) {
-			requestHeaders.set("Authorization", authorizationHeader);
-		}
-
-		const response = await fetch(targetUrl, {
-			method: request.method,
-			headers: requestHeaders,
-			body: request.method !== "GET" && request.method !== "HEAD" ? await request.arrayBuffer() : undefined,
-		});
-
-		// Handle different response types
-		if (response.status === 204) {
-			const responseHeaders = new Headers();
-			response.headers.forEach((value, key) => {
-				if (key.toLowerCase() !== "content-encoding" && key.toLowerCase() !== "transfer-encoding") {
-					responseHeaders.set(key, value);
-				}
-			});
-
-			return new NextResponse(null, {
-				status: 204,
-				headers: responseHeaders,
-			});
-		}
-
-		// Handle successful responses with content
-		const responseBody = await response.arrayBuffer();
-		const responseHeaders = new Headers();
-
-		// Copy response headers selectively to avoid Next.js Edge Runtime issues
-		// The 'location' header from Ory Hydra's 201 responses causes "Invalid URL" TypeErrors
-		// in the Edge Runtime, which then returns 500 errors to the frontend. We filter to only
-		// include essential headers that are safe for the Edge Runtime to process.
-		const safeHeaders = ["content-type", "cache-control", "etag", "last-modified", "vary", "link"];
-		response.headers.forEach((value, key) => {
-			const lowerKey = key.toLowerCase();
-			// Only copy safe headers and custom x-* headers (excluding forwarding headers)
-			if (safeHeaders.includes(lowerKey) || (lowerKey.startsWith("x-") && !lowerKey.startsWith("x-forwarded") && !lowerKey.startsWith("x-real-ip"))) {
-				responseHeaders.set(key, value);
-			}
-		});
-
-		return new NextResponse(responseBody, {
-			status: response.status,
-			statusText: response.statusText,
-			headers: responseHeaders,
-		});
-	} catch (error) {
-		console.error(`[Middleware] Failed to proxy ${request.nextUrl.pathname}:`, error);
-		console.error(`[Middleware] Error details:`, {
-			message: error instanceof Error ? error.message : "Unknown error",
-			stack: error instanceof Error ? error.stack : undefined,
-			name: error instanceof Error ? error.name : undefined,
-		});
-
-		// Handle fetch errors
-		if (error instanceof TypeError && error.message.includes("fetch")) {
-			return NextResponse.json(
-				{
-					error: "Network Error",
-					message: error.message,
-					details: `Unable to reach ${serviceName} at ${baseUrl}. Please check your ${serviceName} configuration.`,
-				},
-				{ status: 502 },
-			);
-		}
-
-		return NextResponse.json(
-			{
-				error: "Proxy Error",
-				message: error instanceof Error ? error.message : "Unknown error",
-				details: `Failed to proxy request to ${serviceName} at ${baseUrl}`,
-				errorType: error instanceof Error ? error.name : "Unknown",
-			},
-			{ status: 500 },
-		);
+/** Returns a reason when a write to Kratos would leave nobody able to open the panel. */
+async function locksEveryoneOut(method: string, path: string, body: string): Promise<boolean> {
+	const match = /^\/admin\/identities\/([^/]+)(\/credentials\/([^/]+))?\/?$/.exec(path);
+	if (!match) return false;
+	const [, id, credentials, type] = match;
+	if (credentials) return method === "DELETE" && (type === "password" || type === "oidc") && (await isLastAdmin(id));
+	if (method === "DELETE") return isLastAdmin(id);
+	if (method === "PUT") {
+		const next = JSON.parse(body || "{}");
+		const keeps = next.state !== "inactive" && rolesOf(next).includes(env.adminRole);
+		return !keeps && (await isLastAdmin(id));
 	}
+	if (method === "PATCH") {
+		const ops: { path?: string }[] = JSON.parse(body || "[]");
+		const touches = !Array.isArray(ops) || ops.some((op) => !op.path || /^\/(metadata_admin|state)(\/|$)/.test(op.path));
+		return touches && (await isLastAdmin(id));
+	}
+	return false;
+}
+
+/** Hydra replaces the whole client on PUT, so keep the fields the form does not know about. */
+async function prepareClient(method: string, path: string, body: string): Promise<string> {
+	if (method === "POST" && /^\/admin\/clients\/?$/.test(path)) {
+		return JSON.stringify({ skip_consent: true, ...JSON.parse(body) });
+	}
+	const match = /^\/admin\/clients\/([^/]+)\/?$/.exec(path);
+	if (method !== "PUT" || !match) return body;
+	const current = await fetch(`${env.hydraAdmin}/admin/clients/${match[1]}`, { cache: "no-store" });
+	if (!current.ok) return body;
+	const { client_secret: _secret, ...existing } = await current.json();
+	return JSON.stringify({ ...existing, ...JSON.parse(body) });
+}
+
+async function forward(request: NextRequest, upstream: (typeof UPSTREAMS)[number]): Promise<NextResponse> {
+	const path = request.nextUrl.pathname.slice(upstream.prefix.length - 1);
+	const headers = new Headers();
+	for (const name of ["accept", "content-type", ...(upstream.forwardCookie ? ["cookie"] : [])]) {
+		const value = request.headers.get(name);
+		if (value) headers.set(name, value);
+	}
+
+	let body: string | undefined;
+	if (request.method !== "GET" && request.method !== "HEAD") {
+		body = await request.text();
+		if (upstream.prefix === "/api/kratos-admin/" && (await locksEveryoneOut(request.method, path, body))) {
+			return refuse(409, LOCKOUT);
+		}
+		if (upstream.prefix === "/api/hydra-admin/") body = await prepareClient(request.method, path, body);
+	}
+
+	const response = await fetch(`${upstream.target()}${path}${request.nextUrl.search}`, {
+		method: request.method,
+		headers,
+		body: body || undefined,
+		cache: "no-store",
+		redirect: "manual",
+	});
+
+	// Only these survive: copying Hydra's Location header makes Next fail on 201 responses.
+	const out = new Headers({ "cache-control": "no-store" });
+	for (const name of ["content-type", "link", "x-total-count"]) {
+		const value = response.headers.get(name);
+		if (value) out.set(name, value);
+	}
+	return new NextResponse(response.status === 204 ? null : await response.arrayBuffer(), { status: response.status, headers: out });
 }
 
 export async function proxy(request: NextRequest) {
 	const { pathname } = request.nextUrl;
+	if (isPublic(pathname)) return NextResponse.next();
 
-	// Handle Kratos public API proxying
-	if (pathname.startsWith("/api/kratos/")) {
-		const kratosPublicUrlRaw =
-			request.cookies.get("kratos-public-url")?.value ||
-			request.headers.get("x-kratos-public-url") ||
-			process.env.KRATOS_PUBLIC_URL ||
-			"http://localhost:4433";
+	const isApi = pathname.startsWith("/api/");
+	try {
+		const gate = await checkAccess(request.headers.get("cookie") || "");
+		if (gate.status === "forbidden") return refuse(403, `This panel needs the ${env.adminRole} role.`);
+		if (gate.status !== "ok") {
+			if (isApi) return refuse(401, "Sign in first.");
+			const login = new URL(`${env.publicUrl}/self-service/login/browser`);
+			login.searchParams.set("return_to", `${env.publicUrl}${env.basePath}/dashboard`);
+			if (gate.status === "second-factor") login.searchParams.set("aal", "aal2");
+			return NextResponse.redirect(login);
+		}
 
-		const kratosPublicUrl = decodeURIComponent(kratosPublicUrlRaw);
-		return proxyToService(request, kratosPublicUrl, "/api/kratos", "Kratos");
+		// The session cookie is SameSite=Lax, and sibling subdomains count as the same site.
+		if (!["GET", "HEAD"].includes(request.method) && request.headers.get("sec-fetch-site") !== "same-origin") {
+			return refuse(403, "Cross-site request refused.");
+		}
+
+		const upstream = UPSTREAMS.find((entry) => pathname.startsWith(entry.prefix));
+		return upstream ? await forward(request, upstream) : NextResponse.next();
+	} catch (error) {
+		console.error("[proxy]", pathname, error instanceof Error ? error.message : error);
+		return refuse(502, "The identity service could not be reached.");
 	}
-
-	// Handle Kratos admin API proxying
-	if (pathname.startsWith("/api/kratos-admin/")) {
-		const kratosAdminUrlRaw =
-			request.cookies.get("kratos-admin-url")?.value ||
-			request.headers.get("x-kratos-admin-url") ||
-			process.env.KRATOS_ADMIN_URL ||
-			"http://localhost:4434";
-
-		const kratosAdminUrl = decodeURIComponent(kratosAdminUrlRaw);
-		return proxyToService(request, kratosAdminUrl, "/api/kratos-admin", "Kratos");
-	}
-
-	// Handle Hydra public API proxying
-	if (pathname.startsWith("/api/hydra/")) {
-		const hydraPublicUrlRaw =
-			request.cookies.get("hydra-public-url")?.value ||
-			request.headers.get("x-hydra-public-url") ||
-			process.env.HYDRA_PUBLIC_URL ||
-			"http://localhost:4444";
-
-		const hydraPublicUrl = decodeURIComponent(hydraPublicUrlRaw);
-		return proxyToService(request, hydraPublicUrl, "/api/hydra", "Hydra");
-	}
-
-	// Handle Hydra admin API proxying
-	if (pathname.startsWith("/api/hydra-admin/")) {
-		const hydraAdminUrlRaw =
-			request.cookies.get("hydra-admin-url")?.value ||
-			request.headers.get("x-hydra-admin-url") ||
-			process.env.HYDRA_ADMIN_URL ||
-			"http://localhost:4445";
-
-		const hydraAdminUrl = decodeURIComponent(hydraAdminUrlRaw);
-		return proxyToService(request, hydraAdminUrl, "/api/hydra-admin", "Hydra");
-	}
-
-	return NextResponse.next();
 }
 
 export const config = {
-	matcher: ["/api/kratos/:path*", "/api/kratos-admin/:path*", "/api/hydra/:path*", "/api/hydra-admin/:path*"],
+	matcher: ["/", "/((?!_next/static|_next/image).*)"],
 };
