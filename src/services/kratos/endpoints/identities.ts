@@ -69,8 +69,8 @@ export async function createRecoveryLinkForIdentity(params: IdentityApiCreateRec
 export async function createRecoveryLink(identityId: string) {
 	return withApiErrorHandling(async () => {
 		const adminApi = getAdminApi();
-		return await adminApi.createRecoveryLinkForIdentity({
-			createRecoveryLinkForIdentityBody: { identity_id: identityId },
+		return await adminApi.createRecoveryCodeForIdentity({
+			createRecoveryCodeForIdentityBody: { identity_id: identityId },
 		});
 	}, "Kratos");
 }

@@ -40,7 +40,7 @@ export const IdentityRecoveryDialog: React.FC<IdentityRecoveryDialogProps> = ({ 
 		try {
 			const response = await createRecoveryLink(identity.id);
 
-			setRecoveryLink(response.data.recovery_link);
+			setRecoveryLink(`${response.data.recovery_link}\nCode: ${response.data.recovery_code}`);
 		} catch (err: any) {
 			console.error("Error generating recovery link:", err);
 			setError(err.response?.data?.error?.message || "Failed to generate recovery link. Please try again.");
