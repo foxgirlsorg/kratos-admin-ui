@@ -210,11 +210,11 @@ const IdentitiesTable: React.FC = React.memo(() => {
 	);
 
 	const handleRowClick = (row: any) => {
-		router.push(`/identities/${row.id}`);
+		router.push(`/users/${row.id}`);
 	};
 
 	const handleCreateNew = () => {
-		router.push("/identities/create");
+		router.push("/users/create");
 	};
 
 	const handleRefresh = () => {
@@ -237,7 +237,7 @@ const IdentitiesTable: React.FC = React.memo(() => {
 		return (
 			<ErrorState
 				variant="page"
-				message={(error as any)?.message || "Unable to fetch identities. Please check your connection and try again."}
+				message={(error as any)?.message || "Unable to load users. Please check your connection and try again."}
 				action={{ label: "Retry", onClick: () => refetch() }}
 			/>
 		);
@@ -291,12 +291,12 @@ const IdentitiesTable: React.FC = React.memo(() => {
 				searchable={true}
 				searchValue={searchTerm}
 				onSearchChange={handleSearchChange}
-				searchPlaceholder="Search identities (ID, identifier, schema, name)..."
+				searchPlaceholder="Search by name or email"
 				onRowClick={handleRowClick}
 				onRefresh={handleRefresh}
 				onAdd={handleCreateNew}
-				addButtonText="Create New"
-				emptyMessage="No identities found"
+				addButtonText="Add user"
+				emptyMessage="No users found"
 				maxHeight={600}
 			/>
 
@@ -305,7 +305,7 @@ const IdentitiesTable: React.FC = React.memo(() => {
 				<Typography variant="subheading">
 					{searchTerm.trim()
 						? `Found ${displayedIdentities.length} matches${shouldUseSearchResults ? " (from multi-page search)" : " (from current page)"}`
-						: `Showing ${displayedIdentities.length} identities${hasMore ? " (more available)" : ""}`}
+						: `Showing ${displayedIdentities.length} users${hasMore ? " (more available)" : ""}`}
 				</Typography>
 			</Box>
 

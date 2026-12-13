@@ -64,7 +64,7 @@ export const SessionsTable: React.FC<SessionsTableProps> = React.memo(
 				},
 				{
 					field: "identity",
-					headerName: "Identity",
+					headerName: "User",
 					minWidth: 200,
 					maxWidth: 250,
 					renderCell: (_: any, session: any) => (

@@ -89,7 +89,7 @@ const CreateIdentityForm: React.FC<CreateIdentityFormProps> = ({ onSuccess, onCa
 			});
 
 			onSuccess?.();
-			router.push("/identities");
+			router.push("/users");
 		} catch (error) {
 			console.error("Failed to create identity:", error);
 		}
@@ -97,7 +97,7 @@ const CreateIdentityForm: React.FC<CreateIdentityFormProps> = ({ onSuccess, onCa
 
 	const handleCancel = () => {
 		onCancel?.();
-		router.push("/identities");
+		router.push("/users");
 	};
 
 	if (schemasLoading) {
@@ -117,11 +117,11 @@ const CreateIdentityForm: React.FC<CreateIdentityFormProps> = ({ onSuccess, onCa
 			}}
 		>
 			<Typography variant="heading" size="xl" gutterBottom>
-				Create New Identity
+				Add a user
 			</Typography>
 
 			<Typography variant="subheading" sx={{ mb: 3 }}>
-				Create a new user identity in your Kratos instance. Select a schema to see the required fields.
+				Fill in the new user's profile.
 			</Typography>
 
 			{createIdentityMutation.isError && (
@@ -132,10 +132,10 @@ const CreateIdentityForm: React.FC<CreateIdentityFormProps> = ({ onSuccess, onCa
 
 			<Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
 				<FormControl fullWidth required>
-					<InputLabel>Identity Schema</InputLabel>
+					<InputLabel>Profile type</InputLabel>
 					<Select
 						value={selectedSchemaId}
-						label="Identity Schema"
+						label="Profile type"
 						onChange={(e) => handleSchemaChange(e.target.value as string)}
 						disabled={createIdentityMutation.isPending}
 					>
@@ -200,7 +200,7 @@ const CreateIdentityForm: React.FC<CreateIdentityFormProps> = ({ onSuccess, onCa
 									startIcon={createIdentityMutation.isPending ? <Spinner variant="inline" size="small" /> : <Save />}
 									disabled={createIdentityMutation.isPending || !selectedSchemaId}
 								>
-									{createIdentityMutation.isPending ? "Creating..." : "Create Identity"}
+									{createIdentityMutation.isPending ? "Creating..." : "Add user"}
 								</Button>
 							</Box>
 						</Form>

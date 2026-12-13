@@ -21,27 +21,27 @@ interface BulkOperationDialogProps {
 
 const OPERATION_CONFIG: Record<BulkOperationType, { title: string; warning: string; confirmLabel: string; processingLabel: string }> = {
 	delete: {
-		title: "Delete Identities",
+		title: "Delete users",
 		warning:
-			"This will permanently delete the selected identities, including all their sessions, credentials, and recovery addresses. This action cannot be undone.",
+			"This will permanently delete the selected users, including all their sessions, credentials, and recovery addresses. This action cannot be undone.",
 		confirmLabel: "Delete",
 		processingLabel: "Deleting",
 	},
 	deleteSessions: {
 		title: "Delete Sessions",
-		warning: "This will revoke all active sessions for the selected identities. Users will be logged out immediately.",
+		warning: "This will revoke all active sessions for the selected users. Users will be logged out immediately.",
 		confirmLabel: "Delete Sessions",
 		processingLabel: "Deleting sessions for",
 	},
 	activate: {
-		title: "Activate Identities",
-		warning: "This will set the selected identities to the active state, allowing them to sign in.",
+		title: "Activate users",
+		warning: "This will set the selected users to the active state, allowing them to sign in.",
 		confirmLabel: "Activate",
 		processingLabel: "Activating",
 	},
 	deactivate: {
-		title: "Deactivate Identities",
-		warning: "This will set the selected identities to the inactive state. They will no longer be able to sign in.",
+		title: "Deactivate users",
+		warning: "This will set the selected users to the inactive state. They will no longer be able to sign in.",
 		confirmLabel: "Deactivate",
 		processingLabel: "Deactivating",
 	},
@@ -176,7 +176,7 @@ export const BulkOperationDialog: React.FC<BulkOperationDialogProps> = ({ open, 
 
 					<Box sx={{ p: 2, bgcolor: "grey.50", borderRadius: 1, mb: 2 }}>
 						<Typography variant="label" gutterBottom>
-							{identityIds.length} {identityIds.length === 1 ? "identity" : "identities"} selected:
+							{identityIds.length} {identityIds.length === 1 ? "user" : "users"} selected:
 						</Typography>
 						<Box component="ul" sx={{ mt: 1, mb: 0, pl: 2 }}>
 							{shown.map((identity) => (
@@ -237,7 +237,7 @@ export const BulkOperationDialog: React.FC<BulkOperationDialogProps> = ({ open, 
 				<>
 					{errors.length === 0 ? (
 						<Alert variant="inline" severity="success" sx={{ mb: 2 }}>
-							Successfully processed {succeeded} {succeeded === 1 ? "identity" : "identities"}.
+							Successfully processed {succeeded} {succeeded === 1 ? "user" : "users"}.
 						</Alert>
 					) : (
 						<>

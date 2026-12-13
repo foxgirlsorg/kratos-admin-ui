@@ -520,7 +520,7 @@ export const convertKratosSchemaToRJSF = (kratosSchema: any) => {
 
 	if (schemaObj?.properties?.traits) {
 		return {
-			title: "Identity Traits",
+			title: "Profile",
 			type: "object",
 			properties: schemaObj.properties.traits.properties,
 			required: schemaObj.properties.traits.required || [],
@@ -528,7 +528,7 @@ export const convertKratosSchemaToRJSF = (kratosSchema: any) => {
 	}
 
 	return {
-		title: "Identity Traits",
+		title: "Profile",
 		type: "object",
 		properties: {},
 	};

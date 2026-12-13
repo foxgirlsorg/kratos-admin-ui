@@ -288,7 +288,7 @@ export const SessionDetailDialog: React.FC<SessionDetailDialogProps> = React.mem
 									{session.identity.traits && (
 										<Accordion sx={{ mt: 2 }}>
 											<AccordionSummary expandIcon={<ExpandMore />}>
-												<Typography variant="label">Identity Traits</Typography>
+												<Typography variant="label">Profile</Typography>
 											</AccordionSummary>
 											<AccordionDetails>
 												<Box

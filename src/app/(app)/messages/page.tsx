@@ -112,7 +112,8 @@ export default function MessagesPage() {
 			<AdminLayout>
 				<Box>
 					<PageHeader
-						title="Messages"
+						title="Email log"
+						subtitle="Emails this server has sent or is waiting to send"
 						actions={
 							<Tooltip title="Refresh">
 								<IconButton variant="action" onClick={() => refetch()}>

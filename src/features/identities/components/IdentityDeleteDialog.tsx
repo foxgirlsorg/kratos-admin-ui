@@ -34,10 +34,10 @@ export const IdentityDeleteDialog: React.FC<IdentityDeleteDialogProps> = ({ open
 		traits?.name?.first && traits?.name?.last ? `${traits.name.first} ${traits.name.last}` : traits?.username || traits?.email || "Unknown User";
 
 	return (
-		<FormDialog open={open} onClose={onClose} title="Delete Identity" titleColor="error.main" disableBackdropClick={deleteIdentityMutation.isPending}>
+		<FormDialog open={open} onClose={onClose} title="Delete user" titleColor="error.main" disableBackdropClick={deleteIdentityMutation.isPending}>
 			<Box sx={{ mb: 3 }}>
 				<Typography variant="body" gutterBottom>
-					Are you sure you want to delete this identity? This action cannot be undone.
+					Are you sure you want to delete this user? This action cannot be undone.
 				</Typography>
 			</Box>
 
@@ -68,10 +68,10 @@ export const IdentityDeleteDialog: React.FC<IdentityDeleteDialogProps> = ({ open
 
 			<Alert variant="inline" severity="warning" sx={{ mt: 2 }}>
 				<Typography variant="body">
-					<strong>Warning:</strong> Deleting this identity will:
+					<strong>Warning:</strong> Deleting this user will:
 				</Typography>
 				<Box component="ul" sx={{ mt: 1, mb: 0, pl: 2 }}>
-					<li>Permanently remove all identity data</li>
+					<li>Permanently remove their profile and data</li>
 					<li>Revoke all active sessions</li>
 					<li>Remove all verifiable addresses</li>
 					<li>Delete all recovery addresses</li>
@@ -88,7 +88,7 @@ export const IdentityDeleteDialog: React.FC<IdentityDeleteDialogProps> = ({ open
 				<ActionBar
 					align="right"
 					primaryAction={{
-						label: deleteIdentityMutation.isPending ? "Deleting..." : "Delete Identity",
+						label: deleteIdentityMutation.isPending ? "Deleting..." : "Delete user",
 						onClick: handleDelete,
 						disabled: deleteIdentityMutation.isPending,
 					}}

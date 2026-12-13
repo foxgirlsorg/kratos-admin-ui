@@ -169,7 +169,8 @@ export default function SchemasPage() {
 			<AdminLayout>
 				<Box>
 					<PageHeader
-						title="Identity Schemas"
+						title="User fields"
+						subtitle="What an account is made of, such as email and username, and which of them people sign in with. These rarely change."
 						actions={
 							<Tooltip title="Refresh">
 								<IconButton variant="action" onClick={() => refetch()}>
@@ -201,7 +202,7 @@ export default function SchemasPage() {
 								<LoadingState variant="section" message="Loading schemas..." />
 							) : error ? (
 								<ErrorState
-									message="Unable to fetch identity schemas. Please check your connection and try again."
+									message="Unable to load the user fields. Please check your connection and try again."
 									action={{ label: "Retry", onClick: refetch }}
 								/>
 							) : (
@@ -230,7 +231,7 @@ export default function SchemasPage() {
 														<TableCell colSpan={5} align="center" sx={{ py: 4 }}>
 															<EmptyState
 																icon={Description}
-																title="No schemas found"
+																title="No user fields found"
 																description={searchQuery ? "Try a different search term" : "No schemas are currently configured"}
 															/>
 														</TableCell>

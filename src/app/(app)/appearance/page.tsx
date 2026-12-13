@@ -48,7 +48,7 @@ export default function AppearancePage() {
 
 	return (
 		<ProtectedPage>
-			<PageHeader title="Appearance" subtitle="The sign-in and account pages" />
+			<PageHeader title="Appearance" subtitle="How the sign-in and account pages look to your users" />
 			<Container maxWidth="md" disableGutters sx={{ ml: 0 }}>
 				<Stack spacing={3}>
 					{message && <Alert severity={message.severity}>{message.text}</Alert>}

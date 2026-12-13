@@ -146,7 +146,7 @@ export default function Dashboard() {
 								<Refresh fontSize="small" />
 							</IconButton>
 						</Tooltip>
-						<Button component={Link} href="/identities/create" startIcon={<Add />}>
+						<Button component={Link} href="/users/create" startIcon={<Add />}>
 							New account
 						</Button>
 					</>
@@ -212,7 +212,7 @@ export default function Dashboard() {
 				<Panel title="New accounts" note="Last 30 days">
 					<Daily data={identity.data?.identitiesByDay || []} label="Accounts" />
 				</Panel>
-				<Panel title="Accounts by schema">
+				<Panel title="Accounts by type">
 					<Shares
 						rows={(identity.data?.identitiesBySchema || []).map((item) => ({ label: item.schema, value: item.count }))}
 						empty="No accounts yet."

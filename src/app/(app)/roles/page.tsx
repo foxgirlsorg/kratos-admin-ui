@@ -38,7 +38,7 @@ export default function RolesPage() {
 
 	return (
 		<ProtectedPage>
-			<PageHeader title="Roles" subtitle="Sent to services at the next sign-in" />
+			<PageHeader title="Roles" subtitle="Labels you give people. Services receive them at the next sign-in; one of them opens this panel." />
 			<Container maxWidth="lg" disableGutters sx={{ ml: 0 }}>
 				<Stack spacing={3}>
 					{(error || change.error) && <Alert severity="error">{(error || change.error)?.message}</Alert>}

@@ -162,7 +162,7 @@ export default function ServerSettingsPage() {
 
 	return (
 		<ProtectedPage>
-			<PageHeader title="Server settings" subtitle="Kratos and Hydra configuration files" />
+			<PageHeader title="Server settings" subtitle="How sign-in works: methods, providers, email and security. Saved to Kratos and Hydra." />
 			<Container maxWidth="md" disableGutters sx={{ ml: 0 }}>
 				<Stack spacing={2}>
 					<Tabs value={tab} onChange={(_, value) => setTab(value)} variant="scrollable" scrollButtons="auto">

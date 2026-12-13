@@ -79,7 +79,7 @@ export default function IdentityDetailPage() {
 	const deleteSessionsMutation = useDeleteIdentitySessions();
 
 	const handleBack = () => {
-		router.push("/identities");
+		router.push("/users");
 	};
 
 	const handleEdit = () => {
@@ -96,7 +96,7 @@ export default function IdentityDetailPage() {
 
 	const handleDeleteSuccess = () => {
 		// Navigate back to identities list after successful delete
-		router.push("/identities");
+		router.push("/users");
 	};
 
 	const handleRecover = () => {
@@ -158,13 +158,13 @@ export default function IdentityDetailPage() {
 			<ProtectedPage requiredRole={UserRole.ADMIN}>
 				<Box sx={{ p: 3 }}>
 					<Typography variant="heading" level="h1" color="error">
-						Identity Not Found
+						User not found
 					</Typography>
 					<Typography variant="body" style={{ marginBottom: "1.5rem" }}>
-						The identity with ID &quot;{identityId}&quot; could not be found.
+						The user with ID &quot;{identityId}&quot; could not be found.
 					</Typography>
 					<Button variant="primary" onClick={handleBack}>
-						Back to Identities
+						Back to users
 					</Button>
 				</Box>
 			</ProtectedPage>
@@ -184,7 +184,7 @@ export default function IdentityDetailPage() {
 							</IconButton>
 							<Box>
 								<Typography variant="heading" level="h1">
-									Identity Details
+									User
 								</Typography>
 								<Typography variant="code" color="secondary">
 									{identityId}
@@ -489,7 +489,7 @@ export default function IdentityDetailPage() {
 								) : (
 									<Box sx={{ textAlign: "center", py: 4 }}>
 										<Typography variant="body2" color="text.secondary">
-											No credentials found for this identity
+											This user has no way to sign in yet
 										</Typography>
 									</Box>
 								)}
@@ -543,7 +543,7 @@ export default function IdentityDetailPage() {
 								) : !sessionsData?.data?.length ? (
 									<Box sx={{ textAlign: "center", py: 4 }}>
 										<Typography variant="body2" color="text.secondary">
-											No active sessions found for this identity
+											Not signed in anywhere
 										</Typography>
 									</Box>
 								) : (
@@ -636,9 +636,9 @@ export default function IdentityDetailPage() {
 				{/* Delete All Sessions Dialog */}
 				<Dialog open={deleteSessionsDialogOpen} onClose={closeDeleteSessionsDialog} title="Delete All Sessions" maxWidth="sm">
 					<Alert severity="warning" style={{ marginBottom: "1rem" }}>
-						This action will revoke all active sessions for this identity. The user will be logged out from all devices.
+						This action will sign this user out everywhere. The user will be logged out from all devices.
 					</Alert>
-					<Typography variant="body">Are you sure you want to delete all sessions for this identity? This action cannot be undone.</Typography>
+					<Typography variant="body">Are you sure you want to sign this user out everywhere? This action cannot be undone.</Typography>
 					{deleteSessionsMutation.error && (
 						<Alert severity="error" style={{ marginTop: "1rem" }}>
 							Failed to delete sessions: {deleteSessionsMutation.error.message}
@@ -666,15 +666,15 @@ export default function IdentityDetailPage() {
 				<Dialog
 					open={stateDialogOpen}
 					onClose={closeStateDialog}
-					title={pendingState === "active" ? "Activate Identity" : "Deactivate Identity"}
+					title={pendingState === "active" ? "Activate user" : "Deactivate user"}
 					maxWidth="sm"
 				>
 					<Alert severity="warning" style={{ marginBottom: "1rem" }}>
 						{pendingState === "inactive"
-							? "Deactivating this identity will prevent the user from signing in. All active sessions will remain until they expire."
-							: "Activating this identity will allow the user to sign in again."}
+							? "Deactivating this user will prevent the user from signing in. All active sessions will remain until they expire."
+							: "Activating this user will allow the user to sign in again."}
 					</Alert>
-					<Typography variant="body">Are you sure you want to {pendingState === "active" ? "activate" : "deactivate"} this identity?</Typography>
+					<Typography variant="body">Are you sure you want to {pendingState === "active" ? "activate" : "deactivate"} this user?</Typography>
 					{patchIdentityMutation.error && (
 						<Alert severity="error" style={{ marginTop: "1rem" }}>
 							Failed to update identity state: {patchIdentityMutation.error.message}

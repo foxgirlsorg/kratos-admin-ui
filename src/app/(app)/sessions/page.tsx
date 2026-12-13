@@ -95,7 +95,8 @@ export default function SessionsPage() {
 			<AdminLayout>
 				<Box>
 					<PageHeader
-						title="Active Sessions"
+						title="Sessions"
+						subtitle="Where people are signed in right now"
 						actions={
 							<Tooltip title="Refresh">
 								<IconButton variant="action" onClick={() => refetch()}>

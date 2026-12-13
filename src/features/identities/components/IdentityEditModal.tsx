@@ -122,7 +122,7 @@ export const IdentityEditModal: React.FC<IdentityEditModalProps> = ({ open, onCl
 						}}
 					>
 						<Typography variant="heading" size="lg">
-							Edit Identity
+							Edit user
 						</Typography>
 						<Chip label={identity.schema_id} variant="tag" />
 					</Box>
@@ -205,7 +205,7 @@ export const IdentityEditModal: React.FC<IdentityEditModalProps> = ({ open, onCl
 
 				{!schemasLoading && !formSchema && (
 					<Alert variant="inline" severity="warning" sx={{ mt: 2 }}>
-						Schema not found for this identity
+						This user's profile type no longer exists
 					</Alert>
 				)}
 			</DialogContent>

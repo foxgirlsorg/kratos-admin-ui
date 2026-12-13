@@ -15,7 +15,7 @@ export default function IdentitiesPage() {
 		<ProtectedRoute requiredRole={UserRole.ADMIN}>
 			<AdminLayout>
 				<Box>
-					<PageHeader title="Identities" />
+					<PageHeader title="Users" subtitle="Everyone who has an account here" />
 					<Suspense fallback={<LoadingSkeleton variant="page" />}>
 						<IdentitiesTable />
 					</Suspense>

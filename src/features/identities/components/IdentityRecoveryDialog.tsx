@@ -98,10 +98,10 @@ export const IdentityRecoveryDialog: React.FC<IdentityRecoveryDialogProps> = ({ 
 				<DialogContent sx={{ p: 3 }}>
 					<Box sx={{ mb: 3 }}>
 						<Typography variant="body" gutterBottom>
-							Generate a recovery link for this identity that can be used to reset their password or recover their account.
+							Generate a recovery link for this user that can be used to reset their password or recover their account.
 						</Typography>
 						<Typography variant="label">
-							<strong>Identity:</strong> {email} ({identity.id.substring(0, 8)}
+							<strong>User:</strong> {email} ({identity.id.substring(0, 8)}
 							...)
 						</Typography>
 					</Box>
