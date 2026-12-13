@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { PageHeader, ProtectedPage } from "@/components/layout";
 import { call } from "@/features/roles/api";
 import { useAuthStore } from "@/features/auth/hooks/useAuth";
+import { ProviderIconsCard } from "@/features/users/ProviderIconsCard";
 import type { Theme } from "@/lib/server/theme";
 
 const COLORS = [
@@ -132,6 +133,7 @@ export default function AppearancePage() {
 							</Stack>
 						</CardContent>
 					</Card>
+					<ProviderIconsCard />
 				</Stack>
 			</Container>
 		</ProtectedPage>

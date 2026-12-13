@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { env } from "./env";
 
@@ -18,5 +18,7 @@ export function writeData(name: string, content: string | Buffer) {
 	writeFileSync(`${target}.tmp`, content);
 	renameSync(`${target}.tmp`, target);
 }
+
+export const removeData = (name: string) => rmSync(dataPath(name), { force: true });
 
 export const writeJson = (name: string, value: unknown) => writeData(name, JSON.stringify(value, null, 2));

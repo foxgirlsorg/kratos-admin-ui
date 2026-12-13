@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { DEFAULT_STYLESHEET } from "./sign-in-style";
 import { dataPath, readJson, writeData } from "./store";
 
@@ -68,6 +68,27 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
 	return `${background}\n${logo}`;
 }
 
+/** Uploaded provider icons replace the stock glyphs on the sign-in and account buttons. */
+function providerIcons(): string {
+	let ids: string[] = [];
+	try {
+		ids = readdirSync(dataPath("branding", "providers")).filter((id) => /^[\w-]+$/.test(id));
+	} catch {
+		return "";
+	}
+	return ids
+		.map((id) => {
+			const icon = ["provider", "link", "unlink"]
+				.map(
+					(action) => `.auth-container button[name="${action}"][value="${id}"] i:first-child, button[name="${action}"][value="${id}"] i:first-child`,
+				)
+				.join(", ");
+			const glyph = ["provider", "link", "unlink"].map((action) => `button[name="${action}"][value="${id}"] i:first-child::before`).join(", ");
+			return `${icon} { display: inline-block; width: 1.125rem !important; height: 1.125rem; background: url(/branding/providers/${id}) center / contain no-repeat !important; }\n${glyph} { visibility: hidden; }`;
+		})
+		.join("\n");
+}
+
 /** The stylesheet the sign-in pages load: the deployment's base file, then these choices, then custom CSS. */
 export function renderTheme(theme: Theme): string {
 	const shade = rgba(theme.canvas, theme.overlay);
@@ -88,6 +109,7 @@ ${pictures(shade, theme.canvas)}
 [data-testid$="-auth-card"], .auth-container [class*="ory_elements__card__1t5ly150"] { background: ${theme.card} !important; }
 .auth-container button[name="method"] { background: ${theme.accent} !important; }
 .auth-container h2 { color: ${theme.text} !important; }
+${providerIcons()}
 ${heading}
 ${theme.customCss}
 `;

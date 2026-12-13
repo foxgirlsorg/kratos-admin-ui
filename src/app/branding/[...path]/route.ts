@@ -7,7 +7,7 @@ import { readTheme, renderTheme } from "@/lib/server/theme";
 export const dynamic = "force-dynamic";
 
 // Public: the sign-in pages load these. Only the names listed here can be read.
-const ALLOWED = /^(logo-dark\.png|background\.webp|favicon\.ico|(avatars|icons)\/[\w-]+\.(png|jpg|webp|ico))$/;
+const ALLOWED = /^(logo-dark\.png|background\.webp|favicon\.ico|(avatars|icons)\/[\w-]+\.(png|jpg|webp|ico)|providers\/[\w-]+)$/;
 
 export async function GET(_request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
 	const name = (await context.params).path.join("/");
@@ -22,7 +22,7 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ pa
 	try {
 		const data = readFileSync(dataPath("branding", name));
 		// A CDN would otherwise keep an old tab icon for hours after a new upload.
-		const cache = name === "favicon.ico" ? { "cache-control": "private, no-cache" } : {};
+		const cache = name === "favicon.ico" || name.startsWith("providers/") ? { "cache-control": "private, no-cache" } : {};
 		return new NextResponse(new Uint8Array(data), {
 			headers: { ...headers, ...cache, "content-type": imageType(data)?.mime || "application/octet-stream" },
 		});
