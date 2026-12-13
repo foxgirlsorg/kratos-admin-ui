@@ -246,7 +246,7 @@ export const MessageDetailDialog: React.FC<MessageDetailDialogProps> = ({ open, 
 									<Box
 										component="div"
 										sx={{
-											backgroundColor: "grey.50",
+											backgroundColor: "action.hover",
 											p: 2,
 											borderRadius: 1,
 											maxHeight: "300px",
@@ -254,7 +254,7 @@ export const MessageDetailDialog: React.FC<MessageDetailDialogProps> = ({ open, 
 											fontSize: "0.875rem",
 											whiteSpace: "pre-wrap",
 											border: "1px solid",
-											borderColor: "grey.200",
+											borderColor: "divider",
 										}}
 									>
 										{message.body}
@@ -285,7 +285,7 @@ export const MessageDetailDialog: React.FC<MessageDetailDialogProps> = ({ open, 
 														mb: 2,
 														p: 2,
 														border: "1px solid",
-														borderColor: "grey.200",
+														borderColor: "divider",
 														borderRadius: 1,
 													}}
 												>

@@ -58,7 +58,7 @@ const SchemaViewer: React.FC<SchemaViewerProps> = ({ schema, loading = false }) 
 				<Box
 					component="pre"
 					sx={{
-						backgroundColor: "grey.100",
+						backgroundColor: "action.hover",
 						p: 2,
 						borderRadius: 1,
 						overflow: "auto",

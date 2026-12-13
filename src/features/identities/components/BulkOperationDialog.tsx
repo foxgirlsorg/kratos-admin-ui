@@ -174,7 +174,7 @@ export const BulkOperationDialog: React.FC<BulkOperationDialogProps> = ({ open, 
 						{config.warning}
 					</Alert>
 
-					<Box sx={{ p: 2, bgcolor: "grey.50", borderRadius: 1, mb: 2 }}>
+					<Box sx={{ p: 2, bgcolor: "action.hover", borderRadius: 1, mb: 2 }}>
 						<Typography variant="label" gutterBottom>
 							{identityIds.length} {identityIds.length === 1 ? "user" : "users"} selected:
 						</Typography>
@@ -253,7 +253,7 @@ export const BulkOperationDialog: React.FC<BulkOperationDialogProps> = ({ open, 
 									{showErrors ? "Hide errors" : "Show errors"}
 								</Typography>
 								{showErrors && (
-									<Box sx={{ mt: 1, p: 2, bgcolor: "grey.50", borderRadius: 1, maxHeight: 200, overflow: "auto" }}>
+									<Box sx={{ mt: 1, p: 2, bgcolor: "action.hover", borderRadius: 1, maxHeight: 200, overflow: "auto" }}>
 										{errors.map((err) => (
 											<Typography key={err.id} variant="body" sx={{ mb: 0.5 }}>
 												<Typography component="span" variant="code">

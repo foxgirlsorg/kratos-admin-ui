@@ -1,7 +1,9 @@
 import type { Identity } from "@ory/kratos-client";
 import type React from "react";
 import { ActionBar } from "@/components/layout";
-import { Alert, Box, Chip, FormDialog, Typography } from "@/components/ui";
+import { Alert, Box, FormDialog, Typography } from "@/components/ui";
+import { nameOf, pictureOf } from "@/features/users/picture";
+import { UserCell } from "@/features/users/UserCell";
 import { uiLogger } from "@/lib/logger";
 import { useDeleteIdentity } from "../hooks/useIdentities";
 
@@ -30,9 +32,6 @@ export const IdentityDeleteDialog: React.FC<IdentityDeleteDialogProps> = ({ open
 	if (!identity) return null;
 
 	const traits = identity.traits as any;
-	const displayName =
-		traits?.name?.first && traits?.name?.last ? `${traits.name.first} ${traits.name.last}` : traits?.username || traits?.email || "Unknown User";
-
 	return (
 		<FormDialog open={open} onClose={onClose} title="Delete user" titleColor="error.main" disableBackdropClick={deleteIdentityMutation.isPending}>
 			<Box sx={{ mb: 3 }}>
@@ -41,29 +40,8 @@ export const IdentityDeleteDialog: React.FC<IdentityDeleteDialogProps> = ({ open
 				</Typography>
 			</Box>
 
-			{/* Identity Information */}
-			<Box sx={{ p: 2, bgcolor: "grey.50", borderRadius: 1, mb: 2 }}>
-				<Box
-					sx={{
-						display: "flex",
-						alignItems: "center",
-						justifyContent: "space-between",
-						mb: 1,
-					}}
-				>
-					<Typography variant="heading" size="lg">
-						{displayName}
-					</Typography>
-					<Chip label={identity.schema_id} variant="tag" />
-				</Box>
-
-				<Typography variant="code" sx={{ mb: 1 }}>
-					ID: {identity.id}
-				</Typography>
-
-				{traits?.email && <Typography variant="label">Email: {traits.email}</Typography>}
-
-				{traits?.username && <Typography variant="label">Username: {traits.username}</Typography>}
+			<Box sx={{ p: 2, bgcolor: "action.hover", borderRadius: 1, mb: 2 }}>
+				<UserCell name={nameOf(traits) || "Unknown user"} detail={traits?.email} picture={pictureOf(traits)} />
 			</Box>
 
 			<Alert variant="inline" severity="warning" sx={{ mt: 2 }}>

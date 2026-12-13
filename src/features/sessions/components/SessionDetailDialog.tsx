@@ -294,7 +294,7 @@ export const SessionDetailDialog: React.FC<SessionDetailDialogProps> = React.mem
 												<Box
 													component="pre"
 													sx={{
-														backgroundColor: "grey.100",
+														backgroundColor: "action.hover",
 														p: 2,
 														borderRadius: 1,
 														fontSize: "0.875rem",
@@ -331,7 +331,7 @@ export const SessionDetailDialog: React.FC<SessionDetailDialogProps> = React.mem
 											<Box
 												component="pre"
 												sx={{
-													backgroundColor: "grey.100",
+													backgroundColor: "action.hover",
 													p: 2,
 													borderRadius: 1,
 													fontSize: "0.875rem",
@@ -367,7 +367,7 @@ export const SessionDetailDialog: React.FC<SessionDetailDialogProps> = React.mem
 											<Box
 												component="pre"
 												sx={{
-													backgroundColor: "grey.100",
+													backgroundColor: "action.hover",
 													p: 2,
 													borderRadius: 1,
 													fontSize: "0.875rem",

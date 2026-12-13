@@ -70,7 +70,7 @@ export const CredentialDeleteDialog: React.FC<CredentialDeleteDialogProps> = ({
 			</Box>
 
 			{/* Credential Information */}
-			<Box sx={{ p: 2, bgcolor: "grey.50", borderRadius: 1, mb: 2 }}>
+			<Box sx={{ p: 2, bgcolor: "action.hover", borderRadius: 1, mb: 2 }}>
 				<Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}>
 					<Typography variant="heading" size="lg">
 						Credential
