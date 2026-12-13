@@ -32,13 +32,20 @@ The panel has to be served from the same origin as Kratos' public API, so it rec
 For example, behind one reverse proxy: build with `BASE_PATH=/admin`, send `/admin` to the panel and
 `/branding/` to `/admin/branding/`.
 
+To put the panel on another domain, where the Kratos cookie never arrives, give it an OAuth2 client and it signs in
+through Hydra (which still has Kratos do the signing in): set `PANEL_URL`, `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET`,
+and register `<panel>/auth/callback` as redirect URI and `<panel>/` as post-logout redirect URI, with `skip_consent`.
+The sign-in pages keep loading `/branding/` from the SSO origin.
+
 ```bash
 docker build --build-arg BASE_PATH=/admin -t kratos-admin-ui .
 ```
 
 | Variable | Meaning |
 | --- | --- |
-| `PUBLIC_URL` | Address browsers use, such as `https://auth.example.com` |
+| `PUBLIC_URL` | Address browsers use for Kratos and Hydra, such as `https://auth.example.com` |
+| `PANEL_URL` | Address of the panel, when it differs from `PUBLIC_URL` |
+| `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | The panel's own OAuth2 client; without them it reads the Kratos cookie |
 | `KRATOS_PUBLIC_URL`, `KRATOS_ADMIN_URL` | Kratos, as the panel reaches it |
 | `HYDRA_PUBLIC_URL`, `HYDRA_ADMIN_URL` | Hydra, as the panel reaches it |
 | `ADMIN_ROLE` | Role that opens the panel until another is chosen (default `Admin`) |

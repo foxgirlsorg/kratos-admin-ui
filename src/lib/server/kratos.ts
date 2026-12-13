@@ -28,6 +28,10 @@ async function admin<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const getIdentity = (id: string) => admin<Identity>(`/admin/identities/${encodeURIComponent(id)}`);
 
+/** Signing out everywhere, or revoking someone's sessions, must also close the panel to them. */
+export const hasSession = async (id: string) =>
+	(await admin<unknown[] | null>(`/admin/identities/${encodeURIComponent(id)}/sessions?active=true&page_size=1`))?.length === 1;
+
 export async function listIdentities(): Promise<Identity[]> {
 	const all: Identity[] = [];
 	let token = "";

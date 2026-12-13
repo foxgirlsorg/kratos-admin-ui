@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { adminRole } from "@/lib/server/admin-role";
 import { env } from "@/lib/server/env";
 import { isLastAdmin, rolesOf } from "@/lib/server/kratos";
+import { oidcEnabled, panelPage } from "@/lib/server/oidc";
 import { checkAccess } from "@/lib/server/session";
 
 // Upstream addresses come from the environment only. Nothing sent by the browser can change them.
@@ -12,8 +13,8 @@ const UPSTREAMS = [
 	{ prefix: "/api/hydra/", target: () => env.hydraPublic, forwardCookie: false },
 ];
 
-// The login page loads these before anyone is signed in.
-const isPublic = (path: string) => path.startsWith("/branding/") || /^\/favicon[\w-]*\.(ico|png|svg)$/.test(path);
+// The login page loads these, and signing in passes through /auth, before anyone is signed in.
+const isPublic = (path: string) => path.startsWith("/branding/") || path.startsWith("/auth/") || /^\/favicon[\w-]*\.(ico|png|svg)$/.test(path);
 
 const refuse = (status: number, message: string) => NextResponse.json({ error: { code: status, message } }, { status });
 
@@ -55,7 +56,7 @@ async function prepareClient(method: string, path: string, body: string): Promis
 async function forward(request: NextRequest, upstream: (typeof UPSTREAMS)[number]): Promise<NextResponse> {
 	const path = request.nextUrl.pathname.slice(upstream.prefix.length - 1);
 	const headers = new Headers();
-	for (const name of ["accept", "content-type", ...(upstream.forwardCookie ? ["cookie"] : [])]) {
+	for (const name of ["accept", "content-type", ...(upstream.forwardCookie && !oidcEnabled() ? ["cookie"] : [])]) {
 		const value = request.headers.get(name);
 		if (value) headers.set(name, value);
 	}
@@ -93,9 +94,13 @@ export async function proxy(request: NextRequest) {
 	const isApi = pathname.startsWith("/api/");
 	try {
 		const gate = await checkAccess(request.headers.get("cookie") || "");
-		if (gate.status === "forbidden") return refuse(403, `This panel needs the ${adminRole()} role.`);
+		if (gate.status === "forbidden") {
+			const way = oidcEnabled() ? ` Sign out at ${panelPage("/auth/logout")} to use another account.` : "";
+			return refuse(403, `This panel needs the ${adminRole()} role.${way}`);
+		}
 		if (gate.status !== "ok") {
 			if (isApi) return refuse(401, "Sign in first.");
+			if (oidcEnabled()) return NextResponse.redirect(panelPage("/auth/login"));
 			const login = new URL(`${env.publicUrl}/self-service/login/browser`);
 			login.searchParams.set("return_to", `${env.publicUrl}${env.basePath}/dashboard`);
 			if (gate.status === "second-factor") login.searchParams.set("aal", "aal2");

@@ -6,6 +6,7 @@ import { type AuthUser, UserRole } from "../types";
 interface AuthStoreState {
 	user: AuthUser | null;
 	publicUrl: string;
+	signOutPath: string;
 	isLoading: boolean;
 	load: () => Promise<void>;
 	logout: () => Promise<void>;
@@ -14,6 +15,7 @@ interface AuthStoreState {
 export const useAuthStore = create<AuthStoreState>()((set, get) => ({
 	user: null,
 	publicUrl: "",
+	signOutPath: "",
 	isLoading: true,
 
 	load: async () => {
@@ -23,10 +25,14 @@ export const useAuthStore = create<AuthStoreState>()((set, get) => ({
 			return;
 		}
 		const me = await response.json();
-		set({ user: { ...me, role: UserRole.ADMIN }, publicUrl: me.publicUrl, isLoading: false });
+		set({ user: { ...me, role: UserRole.ADMIN }, publicUrl: me.publicUrl, signOutPath: me.signOutPath, isLoading: false });
 	},
 
 	logout: async () => {
+		if (get().signOutPath) {
+			window.location.assign(withBase(get().signOutPath));
+			return;
+		}
 		const response = await fetch(`${get().publicUrl}/self-service/logout/browser`, { headers: { accept: "application/json" } });
 		const flow = response.ok ? await response.json() : null;
 		window.location.assign(flow?.logout_url || `${get().publicUrl}/login`);
