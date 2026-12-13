@@ -67,6 +67,10 @@ async function forward(request: NextRequest, upstream: (typeof UPSTREAMS)[number
 		if (upstream.prefix === "/api/kratos-admin/" && (await locksEveryoneOut(request.method, path, body))) {
 			return refuse(409, LOCKOUT);
 		}
+		// Changing or deleting the panel's own client would lock every administrator out.
+		if (upstream.prefix === "/api/hydra-admin/" && oidcEnabled() && path.split("/")[3] === env.oidcClientId) {
+			return refuse(409, "Refused: the panel signs in with this client.");
+		}
 		if (upstream.prefix === "/api/hydra-admin/") body = await prepareClient(request.method, path, body);
 	}
 
