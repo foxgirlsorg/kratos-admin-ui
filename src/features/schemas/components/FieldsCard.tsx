@@ -29,6 +29,10 @@ interface Props {
 	schema: fields.Json;
 	/** The file next to the Kratos configuration this schema is read from. Without it the fields are only shown. */
 	file?: string;
+	/** Which e-mail flows Kratos runs; a field only says what it would be used for. */
+	mail: { verification: boolean; recovery: boolean };
+	/** Given for a type that may be deleted. */
+	onDelete?: () => void;
 	onSaved: () => void;
 }
 
@@ -47,7 +51,7 @@ async function affected(id: string, before: fields.Json, after: fields.Json): Pr
 		.map(([label, accounts, what]) => `${accounts} account(s) ${what} "${label}".`);
 }
 
-export function FieldsCard({ id, schema, file, onSaved }: Props) {
+export function FieldsCard({ id, schema, file, mail, onDelete, onSaved }: Props) {
 	const [draft, setDraft] = useState(schema);
 	const [label, setLabel] = useState("");
 	const [type, setType] = useState("text");
@@ -89,9 +93,16 @@ export function FieldsCard({ id, schema, file, onSaved }: Props) {
 				<Stack spacing={2}>
 					<Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 2 }}>
 						<Typography variant="h6">{draft.title || id}</Typography>
-						<Button size="small" color="secondary" onClick={() => setJson(true)}>
-							View JSON
-						</Button>
+						<Box sx={{ display: "flex", gap: 1 }}>
+							{onDelete && (
+								<Button size="small" color="error" onClick={onDelete}>
+									Delete type
+								</Button>
+							)}
+							<Button size="small" color="secondary" onClick={() => setJson(true)}>
+								View JSON
+							</Button>
+						</Box>
 					</Box>
 					{!file && <Alert severity="info">These fields can be read but not edited here: no matching schema file is mounted.</Alert>}
 					{message && <Alert severity={message.severity}>{message.text}</Alert>}
@@ -111,8 +122,8 @@ export function FieldsCard({ id, schema, file, onSaved }: Props) {
 									<Typography variant="caption" color="text.secondary">
 										{fields.typeName(field)} · stored as {name}
 									</Typography>
-									{field["ory.sh/kratos"]?.verification && <Chip size="small" label="Gets verified" />}
-									{field["ory.sh/kratos"]?.recovery && <Chip size="small" label="Recovers the account" />}
+									{mail.verification && field["ory.sh/kratos"]?.verification && <Chip size="small" label="Gets verified" />}
+									{mail.recovery && field["ory.sh/kratos"]?.recovery && <Chip size="small" label="Recovers the account" />}
 								</Box>
 							</Box>
 							<FormControlLabel
@@ -120,7 +131,7 @@ export function FieldsCard({ id, schema, file, onSaved }: Props) {
 								control={
 									<Switch
 										checked={fields.isRequired(draft, name)}
-										disabled={!file || fields.usedForMail(field)}
+										disabled={!file}
 										onChange={(e) => edit(fields.setRequired(draft, name, e.target.checked))}
 									/>
 								}
