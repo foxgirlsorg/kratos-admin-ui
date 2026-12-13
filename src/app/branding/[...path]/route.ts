@@ -13,7 +13,10 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ pa
 	const name = (await context.params).path.join("/");
 	const headers = { "cache-control": "public, max-age=60", "x-content-type-options": "nosniff" };
 	if (name === "theme.css") {
-		return new NextResponse(renderTheme(readTheme()), { headers: { ...headers, "content-type": "text/css; charset=utf-8" } });
+		// no-cache, so a proxy in front does not hold on to the old look after a save
+		return new NextResponse(renderTheme(readTheme()), {
+			headers: { ...headers, "cache-control": "no-cache", "content-type": "text/css; charset=utf-8" },
+		});
 	}
 	if (!ALLOWED.test(name)) return new NextResponse(null, { status: 404 });
 	try {
