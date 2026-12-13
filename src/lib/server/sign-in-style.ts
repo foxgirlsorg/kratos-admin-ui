@@ -119,6 +119,63 @@ export const DEFAULT_STYLESHEET = String.raw`/* Tinyauth-style, dark-only theme 
 .auth-container button[name="provider"] i:first-child { box-sizing: border-box; width: 1rem !important; min-width: 0 !important; padding: 0 !important; font-size: 1rem !important; text-align: center; }
 
 
+/* account, recovery, verification and error pages */
+body { font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+.app-container .container { justify-content: center; padding: 2rem 1rem !important; }
+.app-container .content { box-sizing: border-box; width: 100%; max-width: 36rem; }
+.app-container .content hr { display: none; }
+.app-container [class*="size_headline37"] { font-size: 1.5rem !important; font-weight: 600; line-height: 1.3; }
+.app-container h2, .app-container h3 { font-size: 1.0625rem !important; font-weight: 600 !important; margin: 0; }
+.app-container [class*="grid_gap_32"] { gap: 1rem !important; }
+.app-container [class*="grid_gap_16"] { gap: 0.75rem !important; }
+.app-container [class*="grid_gap_16"]:empty { display: none; }
+.app-container [data-testid$="-settings-card"] { margin: 0; }
+
+/* each group of settings is its own card */
+.app-container .content div[id]:has(> [class*="grid_gap_32"]) {
+  box-sizing: border-box;
+  padding: 1.5rem;
+  border: 1px solid var(--ory-theme-border-def);
+  border-radius: 0.875rem;
+  background: var(--ory-theme-background-surface);
+}
+
+.app-container label { font-size: 0.875rem; font-weight: 500; }
+.app-container input:not([type="hidden"]):not([type="checkbox"]) {
+  box-sizing: border-box;
+  height: 2.25rem !important;
+  min-height: 0 !important;
+  padding: 0 0.75rem !important;
+  border: 1px solid #383838 !important;
+  border-radius: 0.5rem !important;
+  background: #202020 !important;
+  font-size: 0.875rem !important;
+}
+.app-container button[type="submit"], .app-container button[name$="_trigger"], .app-container button[name^="webauthn"], .app-container button[name^="passkey"] {
+  box-sizing: border-box;
+  height: 2.25rem !important;
+  min-height: 0 !important;
+  padding: 0 1rem !important;
+  border-radius: 0.5rem !important;
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
+  cursor: pointer;
+}
+.app-container [class*="input_field__1tgfa2l2"] svg path { fill: #a3a3a3; }
+.app-container button[name="method"] { width: auto !important; justify-self: start; border: 0 !important; }
+.app-container button[name="provider"], .app-container button[name="link"], .app-container button[name="unlink"] {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid #383838 !important;
+  background: #222222 !important;
+  color: #fafafa !important;
+}
+.app-container button[type="submit"] i:first-child { position: static !important; margin: 0 !important; }
+.app-container button[type="submit"] i:last-child:not(:first-child) { display: none; }
+.app-container input:focus-visible, .app-container button:focus-visible { outline-offset: 2px; }
+
 /* Hydra's own fallback pages are bare HTML */
 body > h1, body > ul, body > p { max-width: 32rem; margin-inline: auto; padding-inline: 1rem; font-family: system-ui, sans-serif; }
 body > h1 { margin-top: 20vh; font-size: 1.25rem; }
