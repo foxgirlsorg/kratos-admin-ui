@@ -114,10 +114,9 @@ const CreateIdentityForm: React.FC<CreateIdentityFormProps> = ({ onSuccess, onCa
 			sx={{
 				p: 4,
 				maxWidth: 800,
-				mx: "auto",
 			}}
 		>
-			<Typography variant="gradient" size="2xl" gutterBottom>
+			<Typography variant="heading" size="xl" gutterBottom>
 				Create New Identity
 			</Typography>
 

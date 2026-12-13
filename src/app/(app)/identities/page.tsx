@@ -1,6 +1,5 @@
 "use client";
 
-import { Group } from "@mui/icons-material";
 import { lazy, Suspense } from "react";
 import { PageHeader } from "@/components/layout";
 import { AdminLayout } from "@/components/layout/AdminLayout";
@@ -15,12 +14,8 @@ export default function IdentitiesPage() {
 	return (
 		<ProtectedRoute requiredRole={UserRole.ADMIN}>
 			<AdminLayout>
-				<Box sx={{ p: 3 }}>
-					<PageHeader
-						title="Identities"
-						subtitle="Manage user identities in your Kratos instance"
-						icon={<Group sx={{ fontSize: 32, color: "white" }} />}
-					/>
+				<Box>
+					<PageHeader title="Identities" subtitle="Manage user identities in your Kratos instance" />
 					<Suspense fallback={<LoadingSkeleton variant="page" />}>
 						<IdentitiesTable />
 					</Suspense>

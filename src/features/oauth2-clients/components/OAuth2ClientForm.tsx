@@ -145,10 +145,7 @@ export function OAuth2ClientForm({
 										error={!!errors.logo_uri}
 										helperText={errors.logo_uri || "URL of the client's logo image"}
 									/>
-									<ServiceIcon
-										value={formData.logo_uri}
-										onChange={(url) => setFormData((prev) => ({ ...prev, logo_uri: url }))}
-									/>
+									<ServiceIcon value={formData.logo_uri} onChange={(url) => setFormData((prev) => ({ ...prev, logo_uri: url }))} />
 								</Grid>
 							</Grid>
 						</CardContent>

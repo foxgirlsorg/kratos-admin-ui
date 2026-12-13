@@ -40,7 +40,6 @@ const StyledListItemButton = styled(MuiListItemButton)(({ theme }) => ({
 	},
 	"&.Mui-selected": {
 		backgroundColor: alpha(theme.palette.primary.main, 0.08),
-		borderLeft: `3px solid ${theme.palette.primary.main}`,
 		"&:hover": {
 			backgroundColor: alpha(theme.palette.primary.main, 0.12),
 		},

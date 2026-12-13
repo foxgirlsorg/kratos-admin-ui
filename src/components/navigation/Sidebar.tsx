@@ -1,9 +1,9 @@
 import {
 	Apps,
-	ChevronLeft,
 	DashboardOutlined,
 	DescriptionOutlined,
 	LogoutOutlined,
+	PersonOutlined,
 	MailOutlined,
 	BadgeOutlined,
 	PaletteOutlined,
@@ -11,13 +11,13 @@ import {
 	PeopleOutlined,
 	SecurityOutlined,
 } from "@mui/icons-material";
+import MuiBox from "@mui/material/Box";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Box, Divider, Drawer, IconButton, List, ListItem, ListItemButton, ListItemIcon, ListItemText, Toolbar, Typography } from "@/components/ui";
+import { useEffect, useState } from "react";
+import { Box, List, ListItemButton, ListItemIcon, ListItemText, Typography } from "@/components/ui";
 import { UserRole, useLogout, useUser } from "@/features/auth";
 import { useHydraEnabled } from "@/features/settings/hooks/useSettings";
-import { useTheme } from "@/providers/ThemeProvider";
-import { alpha, gradientColors, gradients } from "@/theme";
 
 interface NavItem {
 	title: string;
@@ -90,21 +90,42 @@ const hydraNavItems: NavItem[] = [
 	// },
 ];
 
-interface SidebarProps {
-	open: boolean;
-	onClose: () => void;
+export const sidebarWidth = 220;
+
+export function Brand() {
+	return (
+		<Box sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>
+			<MuiBox component="img" src="/branding/logo-dark.png" alt="" sx={{ width: 24, height: 24, objectFit: "contain" }} />
+			<Typography variant="heading" size="sm" sx={{ m: 0 }}>
+				Foxgirls SSO
+			</Typography>
+		</Box>
+	);
 }
 
-export function Sidebar({ open, onClose }: SidebarProps) {
+const rowSx = {
+	minHeight: 34,
+	py: 0.25,
+	px: 1.5,
+	borderRadius: "6px",
+	color: "text.secondary",
+	"& .MuiListItemIcon-root": { minWidth: 30, color: "inherit" },
+	"& .MuiSvgIcon-root": { fontSize: 18 },
+	"& .MuiListItemText-primary": { fontSize: "0.875rem" },
+	"&:hover": { color: "text.primary", backgroundColor: "transparent" },
+	"&.Mui-selected, &.Mui-selected:hover": { color: "text.primary", backgroundColor: "action.selected" },
+};
+
+export function Sidebar() {
 	const pathname = usePathname();
 	const logout = useLogout();
 	const user = useUser();
-	const { theme: currentTheme } = useTheme();
 	const hydraEnabled = useHydraEnabled();
+	const [host, setHost] = useState("");
 
-	const isActive = (path: string) => {
-		return pathname === path || pathname?.startsWith(`${path}/`);
-	};
+	useEffect(() => setHost(window.location.host), []);
+
+	const isActive = (path: string) => pathname === path || pathname?.startsWith(`${path}/`);
 
 	const hasRequiredRole = (requiredRole?: UserRole) => {
 		if (!requiredRole) return true;
@@ -117,152 +138,42 @@ export function Sidebar({ open, onClose }: SidebarProps) {
 		return user.role === requiredRole;
 	};
 
-	const filteredMainNavItems = mainNavItems.filter((item) => hasRequiredRole(item.requiredRole));
-	// Only show Hydra nav items when Hydra is enabled
-	const filteredHydraNavItems = hydraEnabled ? hydraNavItems.filter((item) => hasRequiredRole(item.requiredRole)) : [];
+	const items = [...mainNavItems, ...(hydraEnabled ? hydraNavItems : [])].filter((item) => hasRequiredRole(item.requiredRole));
+
+	const row = (item: NavItem) => (
+		<ListItemButton
+			key={item.path}
+			component={Link}
+			href={item.path}
+			selected={isActive(item.path)}
+			aria-current={isActive(item.path) ? "page" : undefined}
+			sx={rowSx}
+		>
+			<ListItemIcon>{item.icon}</ListItemIcon>
+			<ListItemText primary={item.title} />
+		</ListItemButton>
+	);
 
 	return (
-		<Drawer
-			variant="persistent"
-			open={open}
-			onClose={onClose}
-			sx={{
-				width: open ? 280 : 0,
-				flexShrink: 0,
-				"& .MuiDrawer-paper": {
-					width: 280,
-					boxSizing: "border-box",
-					transition: "transform 0.3s ease, background 0.3s ease",
-					background:
-						currentTheme === "dark" ? "linear-gradient(180deg, #1e1e1e 0%, #1a1a1a 100%)" : "linear-gradient(180deg, #ffffff 0%, #f8f9ff 100%)",
-					borderRight: `1px solid ${currentTheme === "dark" ? alpha.primary[20] : alpha.primary[10]}`,
-					overflowX: "hidden",
-				},
-			}}
-		>
-			<Toolbar
-				sx={{
-					display: "flex",
-					alignItems: "center",
-					justifyContent: "space-between",
-					px: 2,
-					background: currentTheme === "dark" ? gradients.subtle : gradients.subtle,
-				}}
-			>
-				<Typography
-					variant="heading"
-					size="lg"
-					sx={{
-						fontWeight: 800,
-						background: gradients.text,
-						backgroundClip: "text",
-						WebkitBackgroundClip: "text",
-						WebkitTextFillColor: "transparent",
-					}}
-				>
-					Ory Admin
-				</Typography>
-				<IconButton
-					variant="action"
-					onClick={onClose}
-					sx={{
-						background: alpha.primary[10],
-						"&:hover": {
-							background: alpha.primary[20],
-						},
-					}}
-				>
-					<ChevronLeft />
-				</IconButton>
-			</Toolbar>
-			<Divider
-				sx={{
-					borderColor: currentTheme === "dark" ? alpha.primary[30] : alpha.primary[10],
-				}}
-			/>
-			<List sx={{ px: 1.5, py: 2 }}>
-				{[...filteredMainNavItems, ...filteredHydraNavItems].map((item) => {
-					const active = isActive(item.path);
-					return (
-						<ListItem key={item.title} disablePadding sx={{ mb: 0.5 }}>
-							<ListItemButton
-								component={Link}
-								href={item.path}
-								selected={active}
-								sx={{
-									borderRadius: 2,
-									py: 1.5,
-									transition: "all 0.3s ease",
-									"&.Mui-selected": {
-										background: gradients.normal,
-										color: "white",
-										boxShadow: `0 4px 15px ${alpha.primary[30]}`,
-										"&:hover": {
-											background: gradients.reversed,
-										},
-										"& .MuiListItemIcon-root": {
-											color: "white",
-										},
-									},
-									"&:hover": {
-										background: active ? gradients.reversed : currentTheme === "dark" ? alpha.primary[20] : alpha.primary[10],
-										transform: "translateX(4px)",
-									},
-								}}
-							>
-								<ListItemIcon
-									sx={{
-										minWidth: 40,
-										color: active ? "white" : gradientColors.primary,
-										transition: "all 0.3s ease",
-									}}
-								>
-									{item.icon}
-								</ListItemIcon>
-								<ListItemText
-									primary={item.title}
-									primaryTypographyProps={{
-										fontWeight: active ? 600 : 500,
-									}}
-								/>
-							</ListItemButton>
-						</ListItem>
-					);
-				})}
+		<Box sx={{ display: "flex", flexDirection: "column", height: "100%", p: 1.5 }}>
+			<Box sx={{ px: 1.5, pt: 1, pb: 0.5 }}>
+				<Brand />
+				<Box sx={{ mt: 0.5, fontSize: "0.75rem", color: "text.disabled", overflowWrap: "anywhere" }}>{host}</Box>
+			</Box>
+			<List component="nav" aria-label="Main" sx={{ mt: 2, display: "flex", flexDirection: "column", gap: "2px", overflowY: "auto" }}>
+				{items.map(row)}
 			</List>
 			<Box sx={{ flexGrow: 1 }} />
-			<Divider
-				sx={{
-					borderColor: currentTheme === "dark" ? alpha.primary[30] : alpha.primary[10],
-				}}
-			/>
-			<List sx={{ px: 1.5, py: 2 }}>
-				<ListItem disablePadding>
-					<ListItemButton
-						onClick={logout}
-						sx={{
-							borderRadius: 2,
-							py: 1.5,
-							transition: "all 0.3s ease",
-							"&:hover": {
-								background: "linear-gradient(135deg, rgba(245, 87, 108, 0.1) 0%, rgba(240, 147, 251, 0.1) 100%)",
-								transform: "translateX(4px)",
-							},
-						}}
-					>
-						<ListItemIcon sx={{ minWidth: 40, color: "#f5576c" }}>
-							<LogoutOutlined />
-						</ListItemIcon>
-						<ListItemText
-							primary="Logout"
-							primaryTypographyProps={{
-								fontWeight: 500,
-							}}
-						/>
-					</ListItemButton>
-				</ListItem>
+			<List sx={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+				{row({ title: user?.displayName || "Profile", path: "/profile", icon: <PersonOutlined /> })}
+				<ListItemButton onClick={logout} sx={rowSx}>
+					<ListItemIcon>
+						<LogoutOutlined />
+					</ListItemIcon>
+					<ListItemText primary="Sign out" />
+				</ListItemButton>
 			</List>
-		</Drawer>
+		</Box>
 	);
 }
 

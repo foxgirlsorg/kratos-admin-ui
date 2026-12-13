@@ -175,7 +175,7 @@ export default function IdentityDetailPage() {
 
 	return (
 		<ProtectedPage requiredRole={UserRole.ADMIN}>
-			<Box sx={{ p: 3 }}>
+			<Box>
 				<PageHeader
 					title={
 						<FlexBox align="center" gap={2}>

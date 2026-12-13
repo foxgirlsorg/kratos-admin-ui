@@ -1,6 +1,6 @@
 "use client";
 
-import { Close, Email, ExpandMore, Refresh } from "@mui/icons-material";
+import { Close, ExpandMore, Refresh } from "@mui/icons-material";
 import { useEffect, useMemo, useState } from "react";
 import { AdminLayout, PageHeader } from "@/components/layout";
 import {
@@ -110,11 +110,10 @@ export default function MessagesPage() {
 	return (
 		<ProtectedRoute requiredRole={UserRole.ADMIN}>
 			<AdminLayout>
-				<Box sx={{ p: 3 }}>
+				<Box>
 					<PageHeader
 						title="Messages"
 						subtitle="Monitor email and SMS messages sent through Kratos"
-						icon={<Email sx={{ fontSize: 32, color: "white" }} />}
 						actions={
 							<Tooltip title="Refresh">
 								<IconButton variant="action" onClick={() => refetch()}>

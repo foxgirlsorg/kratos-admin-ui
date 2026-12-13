@@ -57,9 +57,16 @@ export async function DELETE(request: NextRequest) {
 	if (name === adminRole()) return bad("The panel's own role cannot be deleted.", 409);
 	for (const identity of await listIdentities()) {
 		const roles = rolesOf(identity);
-		if (roles.includes(name)) await setRoles(identity.id, roles.filter((role) => role !== name));
+		if (roles.includes(name))
+			await setRoles(
+				identity.id,
+				roles.filter((role) => role !== name),
+			);
 	}
-	writeJson("roles.json", catalog().filter((role) => role.name !== name));
+	writeJson(
+		"roles.json",
+		catalog().filter((role) => role.name !== name),
+	);
 	return NextResponse.json({ ok: true });
 }
 

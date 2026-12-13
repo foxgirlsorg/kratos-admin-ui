@@ -72,7 +72,11 @@ function prepared(schema: Json): Json {
 		if (Array.isArray(node)) return node.map(walk);
 		if (!isObject(node)) return node;
 		if (typeof node.$ref === "string" && !node.$ref.startsWith("#")) return {};
-		return Object.fromEntries(Object.entries(node).filter(([k]) => k !== "$id" && k !== "$schema").map(([k, v]) => [k, walk(v)]));
+		return Object.fromEntries(
+			Object.entries(node)
+				.filter(([k]) => k !== "$id" && k !== "$schema")
+				.map(([k, v]) => [k, walk(v)]),
+		);
 	};
 	const copy = walk(schema);
 	if (Array.isArray(copy.required)) copy.required = copy.required.filter((name: string) => name !== "dsn");
@@ -144,7 +148,10 @@ export async function save(service: Service, config: Json, smtp?: Json) {
 
 	await new Promise((resolve) => setTimeout(resolve, 2500));
 	const base = service === "kratos" ? env.kratosAdmin : env.hydraAdmin;
-	const healthy = await fetch(`${base}/health/alive`, { cache: "no-store" }).then((r) => r.ok, () => false);
+	const healthy = await fetch(`${base}/health/alive`, { cache: "no-store" }).then(
+		(r) => r.ok,
+		() => false,
+	);
 	return { ok: true, healthy, backup };
 }
 

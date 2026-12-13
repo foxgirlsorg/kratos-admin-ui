@@ -1,6 +1,6 @@
 "use client";
 
-import { Delete, Tune } from "@mui/icons-material";
+import { Delete } from "@mui/icons-material";
 import {
 	Alert,
 	Button,
@@ -162,8 +162,8 @@ export default function ServerSettingsPage() {
 
 	return (
 		<ProtectedPage>
-			<PageHeader title="Server settings" subtitle="Kratos and Hydra configuration files" icon={<Tune sx={{ fontSize: 32, color: "white" }} />} />
-			<Container maxWidth="md">
+			<PageHeader title="Server settings" subtitle="Kratos and Hydra configuration files" />
+			<Container maxWidth="md" disableGutters sx={{ ml: 0 }}>
 				<Stack spacing={2}>
 					<Tabs value={tab} onChange={(_, value) => setTab(value)} variant="scrollable" scrollButtons="auto">
 						{TABS.map((entry) => (
@@ -190,9 +190,7 @@ export default function ServerSettingsPage() {
 												label={field.label}
 												helperText={field.help}
 												value={get(config, field.path) ?? ""}
-												onChange={(e) =>
-													set(field.path, field.type === "number" && e.target.value !== "" ? Number(e.target.value) : e.target.value)
-												}
+												onChange={(e) => set(field.path, field.type === "number" && e.target.value !== "" ? Number(e.target.value) : e.target.value)}
 											>
 												{field.options?.map((option) => (
 													<MenuItem key={option} value={option}>

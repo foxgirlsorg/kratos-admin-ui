@@ -56,29 +56,12 @@ export function ErrorState({ title = "Something went wrong", message, action, se
 				flexDirection: "column",
 				alignItems: "center",
 				justifyContent: "center",
-				py: 8,
+				py: 5,
 				px: 3,
 				textAlign: "center",
 			}}
 		>
-			<Box
-				sx={{
-					mb: 3,
-					p: 3,
-					borderRadius: "50%",
-					backgroundColor: "rgba(244, 67, 54, 0.08)",
-					display: "flex",
-					alignItems: "center",
-					justifyContent: "center",
-				}}
-			>
-				<ErrorOutline
-					sx={{
-						fontSize: 64,
-						color: "error.main",
-					}}
-				/>
-			</Box>
+			<ErrorOutline sx={{ mb: 1.5, fontSize: 24, color: "error.main" }} />
 
 			<Typography
 				variant="h6"
@@ -115,7 +98,7 @@ export function ErrorState({ title = "Something went wrong", message, action, se
 						onClick={action.onClick}
 						startIcon={action.icon || <Refresh />}
 						variant="outlined"
-						color="error"
+						color="secondary"
 						sx={{
 							fontWeight: 600,
 							px: 3,

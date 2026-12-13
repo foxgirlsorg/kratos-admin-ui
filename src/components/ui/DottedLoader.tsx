@@ -1,6 +1,6 @@
 import { Box, type BoxProps } from "@mui/material";
 import type React from "react";
-import { useExtendedTheme } from "@/theme";
+import { useTheme } from "@mui/material/styles";
 
 type LoaderVariant = "inline" | "page";
 
@@ -32,14 +32,14 @@ const getLoaderStyles = (primaryColor: string, secondaryColor: string) => ({
 });
 
 export const DottedLoader: React.FC<DottedLoaderProps> = ({ size, variant = "page", sx = {}, ...props }) => {
-	const theme = useExtendedTheme();
+	const theme = useTheme();
 	// Default sizes based on variant
 	const defaultSize = variant === "inline" ? 24 : 60;
 	const loaderSize = size || defaultSize;
 	const innerSize = loaderSize * 0.6;
 	const offsetSize = loaderSize / 2;
 
-	const loaderStyles = getLoaderStyles(theme.gradient.colors.primary, theme.gradient.colors.secondary);
+	const loaderStyles = getLoaderStyles(theme.palette.text.primary, theme.palette.text.secondary);
 	const styles = loaderStyles[variant];
 
 	return (

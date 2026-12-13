@@ -88,7 +88,7 @@ export function SearchBar({
 							label={filter.label}
 							icon={filter.icon ? <Box component="span">{filter.icon}</Box> : undefined}
 							onClick={() => onFilterChange?.(filter.value)}
-							variant={activeFilter === filter.value ? "gradient" : "outlined"}
+							variant={activeFilter === filter.value ? "filled" : "outlined"}
 							sx={{
 								cursor: "pointer",
 								transition: "all 0.2s",

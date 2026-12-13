@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge, Delete } from "@mui/icons-material";
+import { Delete } from "@mui/icons-material";
 import {
 	Alert,
 	Button,
@@ -38,8 +38,8 @@ export default function RolesPage() {
 
 	return (
 		<ProtectedPage>
-			<PageHeader title="Roles" subtitle="Sent to services at the next sign-in" icon={<Badge sx={{ fontSize: 32, color: "white" }} />} />
-			<Container maxWidth="lg">
+			<PageHeader title="Roles" subtitle="Sent to services at the next sign-in" />
+			<Container maxWidth="lg" disableGutters sx={{ ml: 0 }}>
 				<Stack spacing={3}>
 					{(error || change.error) && <Alert severity="error">{(error || change.error)?.message}</Alert>}
 					<Card elevation={0} sx={{ border: 1, borderColor: "divider" }}>
@@ -80,9 +80,7 @@ export default function RolesPage() {
 									{data?.roles.map((role) => (
 										<TableRow key={role.name}>
 											<TableCell sx={{ fontWeight: 600 }}>{role.name}</TableCell>
-											<TableCell>
-												{role.description || (role.name === data.adminRole ? "Can open this panel" : "")}
-											</TableCell>
+											<TableCell>{role.description || (role.name === data.adminRole ? "Can open this panel" : "")}</TableCell>
 											<TableCell align="right">
 												<IconButton
 													aria-label={`Delete ${role.name}`}

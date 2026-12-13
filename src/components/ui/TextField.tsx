@@ -2,7 +2,6 @@ import { Clear, Search } from "@mui/icons-material";
 import { IconButton, InputAdornment, TextField as MuiTextField, type TextFieldProps as MuiTextFieldProps } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import React from "react";
-import { gradientColors } from "@/theme";
 
 export interface TextFieldProps extends Omit<MuiTextFieldProps, "variant"> {
 	variant?: "standard" | "search" | "readonly";
@@ -16,18 +15,7 @@ interface StyledTextFieldProps extends Omit<MuiTextFieldProps, "variant"> {
 const StyledTextField = styled(MuiTextField, {
 	shouldForwardProp: (prop) => prop !== "$variant",
 })<StyledTextFieldProps>(({ theme, $variant = "standard" }) => {
-	const baseStyles = {
-		"& .MuiOutlinedInput-root": {
-			borderRadius: "8px",
-			transition: "all 0.3s ease",
-			"&:hover fieldset": {
-				borderColor: gradientColors.primary,
-			},
-			"&.Mui-focused fieldset": {
-				borderColor: gradientColors.secondary,
-			},
-		},
-	};
+	const baseStyles = {};
 
 	if ($variant === "search") {
 		return {

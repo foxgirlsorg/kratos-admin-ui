@@ -1,9 +1,8 @@
 import { Typography as MuiTypography, type TypographyProps as MuiTypographyProps } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import React from "react";
-import { gradients } from "@/theme";
 
-type CustomVariant = "heading" | "subheading" | "body" | "label" | "code" | "gradient";
+type CustomVariant = "heading" | "subheading" | "body" | "label" | "code";
 
 export interface TypographyProps extends Omit<MuiTypographyProps, "variant"> {
 	variant?: MuiTypographyProps["variant"] | CustomVariant;
@@ -12,7 +11,7 @@ export interface TypographyProps extends Omit<MuiTypographyProps, "variant"> {
 }
 
 interface StyledTypographyProps extends Omit<MuiTypographyProps, "variant"> {
-	$variant?: "heading" | "subheading" | "body" | "label" | "code" | "gradient";
+	$variant?: "heading" | "subheading" | "body" | "label" | "code";
 	$size?: "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
 }
 
@@ -26,7 +25,7 @@ const StyledTypography = styled(MuiTypography, {
 		lg: "1.125rem",
 		xl: "1.25rem",
 		"2xl": "1.5rem",
-		"3xl": "2rem",
+		"3xl": "1.5rem",
 	};
 
 	const baseStyles = {
@@ -63,20 +62,9 @@ const StyledTypography = styled(MuiTypography, {
 			...baseStyles,
 			fontFamily: "monospace",
 			wordBreak: "break-all",
-			backgroundColor: theme.palette.mode === "dark" ? "rgba(255, 255, 255, 0.05)" : "rgba(0, 0, 0, 0.05)",
+			backgroundColor: theme.palette.action.hover,
 			padding: "2px 6px",
 			borderRadius: "4px",
-		};
-	}
-
-	if ($variant === "gradient") {
-		return {
-			...baseStyles,
-			fontWeight: 700,
-			background: gradients.text,
-			backgroundClip: "text",
-			WebkitBackgroundClip: "text",
-			WebkitTextFillColor: "transparent",
 		};
 	}
 
@@ -84,7 +72,7 @@ const StyledTypography = styled(MuiTypography, {
 	return baseStyles;
 });
 
-const customVariants: CustomVariant[] = ["heading", "subheading", "body", "label", "code", "gradient"];
+const customVariants: CustomVariant[] = ["heading", "subheading", "body", "label", "code"];
 
 export const Typography = React.forwardRef<HTMLElement, TypographyProps>(({ variant = "body", size = "md", level, children, ...props }, ref) => {
 	const isCustomVariant = customVariants.includes(variant as CustomVariant);

@@ -1,6 +1,6 @@
 "use client";
 
-import { Code, Description, MoreVert, Refresh, Schema } from "@mui/icons-material";
+import { Code, Description, MoreVert, Refresh } from "@mui/icons-material";
 import { TablePagination } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { useEffect, useState } from "react";
@@ -167,11 +167,10 @@ export default function SchemasPage() {
 	return (
 		<ProtectedRoute requiredRole={UserRole.VIEWER}>
 			<AdminLayout>
-				<Box sx={{ p: 3 }}>
+				<Box>
 					<PageHeader
 						title="Identity Schemas"
 						subtitle="View and inspect your identity schemas and their properties"
-						icon={<Schema sx={{ fontSize: 32, color: "white" }} />}
 						actions={
 							<Tooltip title="Refresh">
 								<IconButton variant="action" onClick={() => refetch()}>
@@ -211,7 +210,6 @@ export default function SchemasPage() {
 									<TableContainer
 										component={Paper}
 										sx={{
-											boxShadow: "0 1px 3px rgba(0,0,0,0.1)",
 											borderRadius: "8px",
 											overflow: "hidden",
 											border: "1px solid var(--border)",
@@ -263,7 +261,7 @@ export default function SchemasPage() {
 															</TableCell>
 															<TableCell sx={{ fontWeight: 500 }}>{getSchemaTitle(schema)}</TableCell>
 															<TableCell>
-																<Chip variant="gradient" label={schema.schema.type || "unknown"} />
+																<Chip variant="tag" label={schema.schema.type || "unknown"} />
 															</TableCell>
 															<TableCell>
 																<Chip variant="tag" label={`${getPropertiesCount(schema)} trait(s)`} />
@@ -304,18 +302,6 @@ export default function SchemasPage() {
 									/>
 								</>
 							)}
-						</CardContent>
-					</Card>
-
-					<Card variant="bordered">
-						<CardContent>
-							<Typography variant="heading" size="lg" sx={{ mb: 2 }}>
-								About Identity Schemas
-							</Typography>
-							<Typography variant="subheading">
-								Identity schemas define the structure of identity data in Ory Kratos. They determine what fields are available for registration,
-								login, and profile management. Use schemas to customize the user experience and data collection for your application.
-							</Typography>
 						</CardContent>
 					</Card>
 

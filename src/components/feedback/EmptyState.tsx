@@ -1,10 +1,8 @@
 "use client";
 
-import { InboxOutlined } from "@mui/icons-material";
 import { Button as MuiButton } from "@mui/material";
 import type React from "react";
 import { Box, Typography } from "@/components/ui";
-import { gradients } from "@/theme";
 
 export interface EmptyStateProps {
 	icon?: React.ElementType;
@@ -18,7 +16,7 @@ export interface EmptyStateProps {
 	illustration?: React.ReactNode;
 }
 
-export function EmptyState({ icon: Icon = InboxOutlined, title, description, action, illustration }: EmptyStateProps) {
+export function EmptyState({ icon: Icon, title, description, action, illustration }: EmptyStateProps) {
 	return (
 		<Box
 			sx={{
@@ -26,34 +24,12 @@ export function EmptyState({ icon: Icon = InboxOutlined, title, description, act
 				flexDirection: "column",
 				alignItems: "center",
 				justifyContent: "center",
-				py: 8,
+				py: 5,
 				px: 3,
 				textAlign: "center",
 			}}
 		>
-			{illustration ? (
-				<Box sx={{ mb: 3 }}>{illustration}</Box>
-			) : (
-				<Box
-					sx={{
-						mb: 3,
-						p: 3,
-						borderRadius: "50%",
-						backgroundColor: "action.hover",
-						display: "flex",
-						alignItems: "center",
-						justifyContent: "center",
-					}}
-				>
-					<Icon
-						sx={{
-							fontSize: 64,
-							color: "text.secondary",
-							opacity: 0.5,
-						}}
-					/>
-				</Box>
-			)}
+			{illustration ? <Box sx={{ mb: 2 }}>{illustration}</Box> : Icon && <Icon sx={{ mb: 1.5, fontSize: 24, color: "text.secondary" }} />}
 
 			<Typography
 				variant="h6"
@@ -80,20 +56,7 @@ export function EmptyState({ icon: Icon = InboxOutlined, title, description, act
 			)}
 
 			{action && (
-				<MuiButton
-					onClick={action.onClick}
-					startIcon={action.icon}
-					sx={{
-						background: gradients.normal,
-						color: "#ffffff",
-						fontWeight: 600,
-						px: 3,
-						"&:hover": {
-							background: gradients.reversed,
-							boxShadow: "0 4px 12px rgba(102, 126, 234, 0.3)",
-						},
-					}}
-				>
+				<MuiButton onClick={action.onClick} startIcon={action.icon} variant="outlined" color="secondary">
 					{action.label}
 				</MuiButton>
 			)}

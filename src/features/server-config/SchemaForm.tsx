@@ -1,18 +1,7 @@
 "use client";
 
 import { ExpandMore, RestartAlt } from "@mui/icons-material";
-import {
-	Accordion,
-	AccordionDetails,
-	AccordionSummary,
-	Box,
-	IconButton,
-	MenuItem,
-	Stack,
-	TextField,
-	Tooltip,
-	Typography,
-} from "@mui/material";
+import { Accordion, AccordionDetails, AccordionSummary, Box, IconButton, MenuItem, Stack, TextField, Tooltip, Typography } from "@mui/material";
 import { useMemo, useState } from "react";
 
 type Json = any;
@@ -28,7 +17,10 @@ function expand(root: Json, schema: Json, seen: Set<string> = new Set()): Json {
 	if (!schema || typeof schema !== "object") return {};
 	if (typeof schema.$ref === "string") {
 		if (!schema.$ref.startsWith("#/") || seen.has(schema.$ref)) return {};
-		const target = schema.$ref.slice(2).split("/").reduce((node: Json, key: string) => node?.[key], root);
+		const target = schema.$ref
+			.slice(2)
+			.split("/")
+			.reduce((node: Json, key: string) => node?.[key], root);
 		return expand(root, target, new Set([...seen, schema.$ref]));
 	}
 	if (!schema.allOf) return schema;
@@ -45,10 +37,7 @@ function build(root: Json, schema: Json, path: string[]): Node {
 	return {
 		path,
 		schema: node,
-		children:
-			properties && path.length < 12
-				? Object.entries(properties).map(([key, child]) => build(root, child, [...path, key]))
-				: undefined,
+		children: properties && path.length < 12 ? Object.entries(properties).map(([key, child]) => build(root, child, [...path, key])) : undefined,
 	};
 }
 

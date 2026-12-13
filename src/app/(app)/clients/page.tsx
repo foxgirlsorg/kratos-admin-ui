@@ -2,25 +2,20 @@
 
 import {
 	Add as AddIcon,
-	Apps as AppsIcon,
 	CloudOff as CloudOffIcon,
 	Delete as DeleteIcon,
 	Edit as EditIcon,
-	Group,
-	Lock as LockIcon,
 	MoreVert as MoreVertIcon,
-	Public as PublicIcon,
 	Settings as SettingsIcon,
 	Visibility as ViewIcon,
-	VpnKey as VpnKeyIcon,
 } from "@mui/icons-material";
 import { DataGrid, type GridColDef, type GridRenderCellParams } from "@mui/x-data-grid";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { ErrorState, StatCard } from "@/components";
+import { ErrorState, StatStrip } from "@/components";
 import { SearchBar } from "@/components/forms";
 import { ActionBar, PageHeader, ProtectedPage, SectionCard } from "@/components/layout";
-import { Box, Card, Chip, Dialog, DialogActions, DialogContent, EmptyState, Grid, IconButton, Menu, MenuItem, Typography } from "@/components/ui";
+import { Box, Card, Chip, Dialog, DialogActions, DialogContent, EmptyState, IconButton, Menu, MenuItem, Typography } from "@/components/ui";
 import { formatClientId, getClientType, transformOAuth2ClientForTable, useAllOAuth2Clients, useDeleteOAuth2Client } from "@/features/oauth2-clients";
 import { useHydraEnabled } from "@/features/settings/hooks/useSettings";
 import { useDialog } from "@/hooks";
@@ -130,7 +125,7 @@ export default function OAuth2ClientsPage() {
 					{params.value?.slice(0, 2).map((grantType: string) => (
 						<Chip key={grantType} variant="tag" label={grantType.replace("_", " ")} />
 					))}
-					{params.value?.length > 2 && <Chip variant="gradient" label={`+${params.value.length - 2}`} />}
+					{params.value?.length > 2 && <Chip variant="tag" label={`+${params.value.length - 2}`} />}
 				</Box>
 			),
 		},
@@ -144,7 +139,7 @@ export default function OAuth2ClientsPage() {
 					{params.value?.slice(0, 3).map((scope: string) => (
 						<Chip key={scope} variant="role" label={scope} />
 					))}
-					{params.value?.length > 3 && <Chip variant="gradient" label={`+${params.value.length - 3}`} />}
+					{params.value?.length > 3 && <Chip variant="tag" label={`+${params.value.length - 3}`} />}
 				</Box>
 			),
 		},
@@ -154,7 +149,7 @@ export default function OAuth2ClientsPage() {
 			width: 120,
 			renderCell: (params: GridRenderCellParams) => {
 				const clientType = getClientType(params.row as OAuth2Client);
-				return <Chip variant={clientType === "confidential" ? "gradient" : "tag"} label={clientType} />;
+				return <Chip variant={clientType === "confidential" ? "role" : "tag"} label={clientType} />;
 			},
 		},
 		{
@@ -180,12 +175,8 @@ export default function OAuth2ClientsPage() {
 	if (!hydraEnabled) {
 		return (
 			<ProtectedPage>
-				<Box sx={{ p: 3 }}>
-					<PageHeader
-						title="Services"
-						subtitle="Applications that sign in through this server (OAuth2 clients)"
-						icon={<AppsIcon sx={{ fontSize: 32, color: "white" }} />}
-					/>
+				<Box>
+					<PageHeader title="Services" subtitle="Applications that sign in through this server (OAuth2 clients)" />
 					<Card variant="bordered" sx={{ mt: 3 }}>
 						<EmptyState
 							icon={CloudOffIcon}
@@ -193,7 +184,7 @@ export default function OAuth2ClientsPage() {
 							description="Hydra integration is currently disabled. Enable it in Settings to manage OAuth2 clients."
 							action={{
 								label: "Go to Settings",
-								onClick: () => router.push("/settings"),
+								onClick: () => router.push("/server"),
 								icon: <SettingsIcon />,
 							}}
 						/>
@@ -205,11 +196,10 @@ export default function OAuth2ClientsPage() {
 
 	return (
 		<ProtectedPage>
-			<Box sx={{ p: 3 }}>
+			<Box>
 				<PageHeader
 					title="Services"
 					subtitle="Applications that sign in through this server (OAuth2 clients)"
-					icon={<AppsIcon sx={{ fontSize: 32, color: "white" }} />}
 					actions={
 						<ActionBar
 							primaryAction={{
@@ -221,26 +211,16 @@ export default function OAuth2ClientsPage() {
 					}
 				/>
 
-				{/* Stats Cards */}
-				<Grid container spacing={3} sx={{ mb: 3 }}>
-					<Grid size={{ xs: 12, sm: 6, md: 3 }}>
-						<StatCard title="Total Clients" value={clientsData?.totalCount || 0} icon={Group} colorVariant="primary" />
-					</Grid>
-					<Grid size={{ xs: 12, sm: 6, md: 3 }}>
-						<StatCard title="Public Clients" value={clients.filter((c) => getClientType(c) === "public").length} icon={PublicIcon} colorVariant="blue" />
-					</Grid>
-					<Grid size={{ xs: 12, sm: 6, md: 3 }}>
-						<StatCard title="Confidential Clients" value={clients.filter((c) => getClientType(c) === "confidential").length} icon={LockIcon} colorVariant="purple" />
-					</Grid>
-					<Grid size={{ xs: 12, sm: 6, md: 3 }}>
-						<StatCard
-							title="Auth Code Flow"
-							value={clients.filter((c) => c.grant_types?.includes("authorization_code")).length}
-							icon={VpnKeyIcon}
-							colorVariant="success"
-						/>
-					</Grid>
-				</Grid>
+				<Box sx={{ mb: 3 }}>
+					<StatStrip
+						items={[
+							{ label: "Services", value: clientsData?.totalCount || 0 },
+							{ label: "Public", value: clients.filter((c) => getClientType(c) === "public").length },
+							{ label: "Confidential", value: clients.filter((c) => getClientType(c) === "confidential").length },
+							{ label: "Use authorization code", value: clients.filter((c) => c.grant_types?.includes("authorization_code")).length },
+						]}
+					/>
+				</Box>
 
 				{/* Search */}
 				<SectionCard sx={{ mb: 3 }}>
@@ -263,25 +243,6 @@ export default function OAuth2ClientsPage() {
 						autoHeight
 						disableRowSelectionOnClick
 						onRowClick={(params) => router.push(`/clients/${params.row.id}`)}
-						sx={{
-							border: "none",
-							"& .MuiDataGrid-columnHeaders": {
-								background: "linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%)",
-								borderBottom: "2px solid rgba(102, 126, 234, 0.2)",
-								fontWeight: 700,
-							},
-							"& .MuiDataGrid-row": {
-								transition: "all 0.2s ease",
-								"&:hover": {
-									backgroundColor: "rgba(102, 126, 234, 0.08)",
-									cursor: "pointer",
-									transform: "scale(1.001)",
-								},
-							},
-							"& .MuiDataGrid-cell": {
-								borderColor: "rgba(102, 126, 234, 0.08)",
-							},
-						}}
 						initialState={{
 							pagination: {
 								paginationModel: { pageSize: 25 },

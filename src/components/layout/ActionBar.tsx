@@ -2,7 +2,6 @@
 
 import { Box, CircularProgress, Button as MuiButton } from "@mui/material";
 import type React from "react";
-import { gradients } from "@/theme";
 
 export interface ActionBarProps {
 	primaryAction?: {
@@ -47,15 +46,8 @@ export function ActionBar({ primaryAction, secondaryActions = [], align = "right
 					onClick={action.onClick}
 					disabled={action.disabled}
 					variant={action.variant || "outlined"}
+					color="secondary"
 					startIcon={action.icon}
-					sx={{
-						...(action.variant === "text" && {
-							color: "text.secondary",
-							"&:hover": {
-								backgroundColor: "rgba(0, 0, 0, 0.04)",
-							},
-						}),
-					}}
 				>
 					{action.label}
 				</MuiButton>
@@ -65,21 +57,8 @@ export function ActionBar({ primaryAction, secondaryActions = [], align = "right
 				<MuiButton
 					onClick={primaryAction.onClick}
 					disabled={primaryAction.disabled || primaryAction.loading}
-					startIcon={primaryAction.loading ? <CircularProgress size={16} sx={{ color: "#ffffff" }} /> : primaryAction.icon}
-					sx={{
-						background: gradients.normal,
-						color: "#ffffff",
-						fontWeight: 600,
-						px: 3,
-						"&:hover": {
-							background: gradients.reversed,
-							boxShadow: "0 4px 12px rgba(102, 126, 234, 0.3)",
-						},
-						"&:disabled": {
-							background: "rgba(0, 0, 0, 0.12)",
-							color: "rgba(0, 0, 0, 0.26)",
-						},
-					}}
+					startIcon={primaryAction.loading ? <CircularProgress size={16} color="inherit" /> : primaryAction.icon}
+					variant="contained"
 				>
 					{primaryAction.label}
 				</MuiButton>

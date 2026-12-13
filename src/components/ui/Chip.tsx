@@ -1,9 +1,8 @@
 import { Chip as MuiChip, type ChipProps as MuiChipProps } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import React from "react";
-import { alpha, gradientColors, gradients } from "@/theme";
 
-type CustomChipVariant = "gradient" | "status" | "role" | "tag";
+type CustomChipVariant = "status" | "role" | "tag";
 
 export interface ChipProps extends Omit<MuiChipProps, "variant"> {
 	variant?: MuiChipProps["variant"] | CustomChipVariant;
@@ -11,7 +10,7 @@ export interface ChipProps extends Omit<MuiChipProps, "variant"> {
 }
 
 interface StyledChipProps extends Omit<MuiChipProps, "variant"> {
-	$variant?: "gradient" | "status" | "role" | "tag";
+	$variant?: "status" | "role" | "tag";
 	$status?: "active" | "inactive" | "pending" | "error";
 }
 
@@ -20,60 +19,27 @@ const StyledChip = styled(MuiChip, {
 })<StyledChipProps>(({ theme, $variant = "tag", $status }) => {
 	const baseStyles = {
 		fontWeight: 500,
-		borderRadius: "8px",
+		borderRadius: "4px",
 	};
-
-	if ($variant === "gradient") {
-		return {
-			...baseStyles,
-			background: gradients.normal,
-			color: "#ffffff",
-			border: "none",
-			fontWeight: 600,
-		};
-	}
 
 	if ($variant === "status") {
 		const statusColors = {
-			active: {
-				bg: theme.palette.mode === "dark" ? "rgba(76, 175, 80, 0.2)" : "rgba(76, 175, 80, 0.1)",
-				color: theme.palette.mode === "dark" ? "#81c784" : "#388e3c",
-				border: theme.palette.mode === "dark" ? "1px solid rgba(76, 175, 80, 0.5)" : "1px solid rgba(76, 175, 80, 0.3)",
-			},
-			inactive: {
-				bg: theme.palette.mode === "dark" ? "rgba(158, 158, 158, 0.2)" : "rgba(158, 158, 158, 0.1)",
-				color: theme.palette.mode === "dark" ? "#bdbdbd" : "#616161",
-				border: theme.palette.mode === "dark" ? "1px solid rgba(158, 158, 158, 0.5)" : "1px solid rgba(158, 158, 158, 0.3)",
-			},
-			pending: {
-				bg: theme.palette.mode === "dark" ? "rgba(255, 152, 0, 0.2)" : "rgba(255, 152, 0, 0.1)",
-				color: theme.palette.mode === "dark" ? "#ffb74d" : "#f57c00",
-				border: theme.palette.mode === "dark" ? "1px solid rgba(255, 152, 0, 0.5)" : "1px solid rgba(255, 152, 0, 0.3)",
-			},
-			error: {
-				bg: theme.palette.mode === "dark" ? "rgba(244, 67, 54, 0.2)" : "rgba(244, 67, 54, 0.1)",
-				color: theme.palette.mode === "dark" ? "#e57373" : "#d32f2f",
-				border: theme.palette.mode === "dark" ? "1px solid rgba(244, 67, 54, 0.5)" : "1px solid rgba(244, 67, 54, 0.3)",
-			},
+			active: { bg: "#14271c", color: "#3fc07a" },
+			inactive: { bg: "#222222", color: "#b4b4b4" },
+			pending: { bg: "#2b2414", color: "#e5a93b" },
+			error: { bg: "#2c1a20", color: "#e5566f" },
 		};
-
 		const colors = statusColors[$status || "active"];
 		return {
 			...baseStyles,
 			backgroundColor: colors.bg,
 			color: colors.color,
-			border: colors.border,
+			border: "none",
 		};
 	}
 
 	if ($variant === "role") {
-		return {
-			...baseStyles,
-			backgroundColor: alpha.primary[10],
-			color: gradientColors.primary,
-			border: `1px solid ${alpha.primary[30]}`,
-			fontWeight: 600,
-		};
+		return { ...baseStyles, backgroundColor: theme.palette.action.selected, color: theme.palette.text.primary, border: "none" };
 	}
 
 	// tag variant (default)
@@ -85,7 +51,7 @@ const StyledChip = styled(MuiChip, {
 	};
 });
 
-const customChipVariants: CustomChipVariant[] = ["gradient", "status", "role", "tag"];
+const customChipVariants: CustomChipVariant[] = ["status", "role", "tag"];
 
 export const Chip = React.forwardRef<HTMLDivElement, ChipProps>(({ variant = "tag", status, ...props }, ref) => {
 	const isCustomVariant = customChipVariants.includes(variant as CustomChipVariant);

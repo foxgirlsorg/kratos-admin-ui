@@ -183,7 +183,7 @@ const IdentitiesTable: React.FC = React.memo(() => {
 				field: "schema_id",
 				headerName: "Schema",
 				minWidth: 140,
-				renderCell: (_: any, identity: Identity) => <Chip variant="gradient" label={getSchemaName(identity)} />,
+				renderCell: (_: any, identity: Identity) => <Chip variant="tag" label={getSchemaName(identity)} />,
 			},
 			{
 				field: "state",

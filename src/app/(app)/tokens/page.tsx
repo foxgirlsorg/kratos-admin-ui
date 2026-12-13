@@ -2,13 +2,9 @@
 
 import {
 	Cancel as CancelIcon,
-	CheckCircle,
 	CheckCircle as CheckCircleIcon,
 	Delete as DeleteIcon,
-	Error as ErrorIcon,
 	ExpandMore as ExpandMoreIcon,
-	Receipt as ReceiptIcon,
-	Schedule as ScheduleIcon,
 	Search as SearchIcon,
 	Security as SecurityIcon,
 	Token as TokenIcon,
@@ -37,7 +33,7 @@ import {
 	TextField,
 	Typography,
 } from "@/components/ui";
-import { MetricCard } from "@/components/ui/MetricCard";
+import { StatStrip } from "@/components/display";
 import type { IntrospectTokenFormData, TokenFormErrors } from "@/features/oauth2-tokens";
 import {
 	enhanceTokenDetails,
@@ -48,7 +44,6 @@ import {
 	useTokenIntrospectionManager,
 	validateIntrospectTokenForm,
 } from "@/features/oauth2-tokens";
-import { gradientColors, themeColors } from "@/theme";
 
 export default function OAuth2TokensPage() {
 	const [activeTab, setActiveTab] = useState(0);
@@ -209,11 +204,10 @@ export default function OAuth2TokensPage() {
 
 	return (
 		<AdminLayout>
-			<Box sx={{ p: 3 }}>
+			<Box>
 				<PageHeader
 					title="OAuth2 Access Tokens"
 					subtitle="Introspect and manage OAuth2 access tokens"
-					icon={<TokenIcon sx={{ fontSize: 32, color: "white" }} />}
 					actions={
 						<Button variant="outlined" onClick={clearAllIntrospections} disabled={introspectedTokens.length === 0}>
 							Clear All
@@ -221,21 +215,16 @@ export default function OAuth2TokensPage() {
 					}
 				/>
 
-				{/* Stats Cards */}
-				<Grid container spacing={3} sx={{ mb: 3 }}>
-					<Grid size={{ xs: 12, sm: 6, md: 3 }}>
-						<MetricCard title="Introspected Tokens" value={tokenStats?.totalTokens || 0} icon={ReceiptIcon} color={gradientColors.primary} />
-					</Grid>
-					<Grid size={{ xs: 12, sm: 6, md: 3 }}>
-						<MetricCard title="Active Tokens" value={tokenStats?.activeTokens || 0} icon={CheckCircle} color={themeColors.success} />
-					</Grid>
-					<Grid size={{ xs: 12, sm: 6, md: 3 }}>
-						<MetricCard title="Expired Tokens" value={tokenStats?.expiredTokens || 0} icon={ErrorIcon} color={themeColors.error} />
-					</Grid>
-					<Grid size={{ xs: 12, sm: 6, md: 3 }}>
-						<MetricCard title="Expiring in 24h" value={tokenStats?.tokensExpiringIn24h || 0} icon={ScheduleIcon} color={themeColors.warning} />
-					</Grid>
-				</Grid>
+				<Box sx={{ mb: 3 }}>
+					<StatStrip
+						items={[
+							{ label: "Introspected", value: tokenStats?.totalTokens || 0 },
+							{ label: "Active", value: tokenStats?.activeTokens || 0 },
+							{ label: "Expired", value: tokenStats?.expiredTokens || 0 },
+							{ label: "Expiring in 24h", value: tokenStats?.tokensExpiringIn24h || 0 },
+						]}
+					/>
+				</Box>
 
 				{/* Tabs */}
 				<Card>

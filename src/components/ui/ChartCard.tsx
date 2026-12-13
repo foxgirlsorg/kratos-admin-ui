@@ -6,7 +6,7 @@ interface ChartCardProps extends Omit<PaperProps, "title"> {
 	height?: number;
 }
 
-export const ChartCard: React.FC<ChartCardProps> = ({ title, height = 450, children, sx = {}, ...props }) => {
+export const ChartCard: React.FC<ChartCardProps> = ({ title, height = 300, children, sx = {}, ...props }) => {
 	return (
 		<Paper
 			elevation={0}
@@ -15,10 +15,6 @@ export const ChartCard: React.FC<ChartCardProps> = ({ title, height = 450, child
 				height,
 				border: "1px solid",
 				borderColor: "divider",
-				transition: "all 0.2s ease",
-				"&:hover": {
-					boxShadow: "0 4px 12px rgba(0, 0, 0, 0.08)",
-				},
 				...sx,
 			}}
 			{...props}

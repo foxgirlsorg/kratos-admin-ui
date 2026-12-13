@@ -1,6 +1,6 @@
 "use client";
 
-import { ExpandMore, Refresh, Security } from "@mui/icons-material";
+import { ExpandMore, Refresh } from "@mui/icons-material";
 import { useCallback, useEffect, useState } from "react";
 import { ErrorState, SearchBar } from "@/components";
 import { AdminLayout, PageHeader } from "@/components/layout";
@@ -93,11 +93,10 @@ export default function SessionsPage() {
 	return (
 		<ProtectedRoute requiredRole={UserRole.ADMIN}>
 			<AdminLayout>
-				<Box sx={{ p: 3 }}>
+				<Box>
 					<PageHeader
 						title="Active Sessions"
 						subtitle="Monitor and manage user sessions across your system"
-						icon={<Security sx={{ fontSize: 32, color: "white" }} />}
 						actions={
 							<Tooltip title="Refresh">
 								<IconButton variant="action" onClick={() => refetch()}>
@@ -207,18 +206,6 @@ export default function SessionsPage() {
 									</Box>
 								</>
 							)}
-						</CardContent>
-					</Card>
-
-					<Card variant="bordered">
-						<CardContent>
-							<Typography variant="heading" size="lg" sx={{ mb: 2 }}>
-								About Sessions
-							</Typography>
-							<Typography variant="subheading">
-								This page shows all active sessions across all identities in the system. Sessions are automatically created when users authenticate
-								and expire based on your Kratos configuration. Use this page to monitor user activity and troubleshoot authentication issues.
-							</Typography>
 						</CardContent>
 					</Card>
 				</Box>

@@ -41,18 +41,6 @@ export const CHART_CONFIG = {
 } as const;
 
 /**
- * Data grid configuration
- */
-export const DATA_GRID = {
-	/** Border color with opacity */
-	BORDER_COLOR: "rgba(102, 126, 234, 0.08)",
-	/** Row hover background */
-	ROW_HOVER_BG: "rgba(102, 126, 234, 0.08)",
-	/** Header border color */
-	HEADER_BORDER: "2px solid rgba(102, 126, 234, 0.2)",
-} as const;
-
-/**
  * Form validation constraints
  */
 export const VALIDATION = {

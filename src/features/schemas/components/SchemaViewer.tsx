@@ -38,7 +38,7 @@ const SchemaViewer: React.FC<SchemaViewerProps> = ({ schema, loading = false }) 
 					<Typography variant="label" gutterBottom>
 						Schema ID: {schema.id}
 					</Typography>
-					{formattedSchema.isDefault && <Chip label="Default Schema" variant="gradient" />}
+					{formattedSchema.isDefault && <Chip label="Default Schema" variant="tag" />}
 				</Box>
 
 				<Box sx={{ mb: 2 }}>

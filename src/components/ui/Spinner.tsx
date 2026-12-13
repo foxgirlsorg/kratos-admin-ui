@@ -1,6 +1,6 @@
 import { Box, type BoxProps, CircularProgress } from "@mui/material";
 import type React from "react";
-import { useExtendedTheme } from "@/theme";
+import { useTheme } from "@mui/material/styles";
 
 type SpinnerVariant = "dots" | "ring" | "pulse" | "page" | "button" | "inline" | "overlay";
 type SpinnerSize = "small" | "medium" | "large";
@@ -18,8 +18,8 @@ const sizeMap = {
 };
 
 export const Spinner: React.FC<SpinnerProps> = ({ variant = "ring", size = "medium", color, sx = {}, ...props }) => {
-	const theme = useExtendedTheme();
-	const defaultColor = color || theme.gradient.colors.primary;
+	const theme = useTheme();
+	const defaultColor = color || theme.palette.text.secondary;
 	const spinnerSize = sizeMap[size];
 
 	// Page loading - centered in viewport
@@ -65,7 +65,6 @@ export const Spinner: React.FC<SpinnerProps> = ({ variant = "ring", size = "medi
 					justifyContent: "center",
 					alignItems: "center",
 					backgroundColor: "rgba(0, 0, 0, 0.3)",
-					backdropFilter: "blur(2px)",
 					zIndex: 9999,
 					...sx,
 				}}
@@ -191,8 +190,8 @@ export const Spinner: React.FC<SpinnerProps> = ({ variant = "ring", size = "medi
 					height: "70%",
 					borderRadius: "50%",
 					border: `2px solid transparent`,
-					borderBottomColor: theme.gradient.colors.secondary,
-					borderLeftColor: theme.gradient.colors.secondary,
+					borderBottomColor: theme.palette.text.secondary,
+					borderLeftColor: theme.palette.text.secondary,
 					animation: "spin-reverse 1.2s linear infinite",
 					"@keyframes spin-reverse": {
 						"0%": {

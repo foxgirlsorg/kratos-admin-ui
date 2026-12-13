@@ -87,7 +87,6 @@ export {
 } from "./List";
 export { default as LoadingSkeleton } from "./LoadingSkeleton";
 export { Menu, MenuItem, type MenuItemProps, type MenuProps } from "./Menu";
-export { default as MetricCard } from "./MetricCard";
 export { OutlinedInput, type OutlinedInputProps } from "./OutlinedInput";
 export { Paper, type PaperProps } from "./Paper";
 export {
