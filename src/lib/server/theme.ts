@@ -1,0 +1,70 @@
+import { readFileSync } from "node:fs";
+import { dataPath, readJson } from "./store";
+
+export interface Theme {
+	heading: string;
+	accent: string;
+	canvas: string;
+	card: string;
+	text: string;
+	overlay: number;
+	customCss: string;
+}
+
+export const DEFAULT_THEME: Theme = {
+	heading: "",
+	accent: "#e5e5e5",
+	canvas: "#0a0a0a",
+	card: "#171717",
+	text: "#fafafa",
+	overlay: 0.72,
+	customCss: "",
+};
+
+export const readTheme = (): Theme => ({ ...DEFAULT_THEME, ...readJson<Partial<Theme>>("theme.json", {}) });
+
+const COLOR = /^#[0-9a-fA-F]{6}$/;
+
+export function cleanTheme(input: Partial<Theme>): Theme {
+	const color = (value: unknown, fallback: string) => (typeof value === "string" && COLOR.test(value) ? value : fallback);
+	const overlay = Number(input.overlay);
+	return {
+		heading: String(input.heading || "").slice(0, 80),
+		accent: color(input.accent, DEFAULT_THEME.accent),
+		canvas: color(input.canvas, DEFAULT_THEME.canvas),
+		card: color(input.card, DEFAULT_THEME.card),
+		text: color(input.text, DEFAULT_THEME.text),
+		overlay: Number.isFinite(overlay) ? Math.min(1, Math.max(0, overlay)) : DEFAULT_THEME.overlay,
+		customCss: String(input.customCss || "").slice(0, 50_000),
+	};
+}
+
+const rgba = (hex: string, alpha: number) => `rgb(${[1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)).join(" ")} / ${alpha})`;
+
+/** The stylesheet the sign-in pages load: the deployment's base file, then these choices, then custom CSS. */
+export function renderTheme(theme: Theme): string {
+	let base = "";
+	try {
+		base = readFileSync(dataPath("base.css"), "utf8");
+	} catch {}
+	const shade = rgba(theme.canvas, theme.overlay);
+	const heading = theme.heading
+		? `.auth-container h2 { font-size: 0 !important; }\n.auth-container h2::after { content: ${JSON.stringify(theme.heading).replace(/</g, "\\3c ")}; font-size: 1.25rem; }`
+		: "";
+	return `${base}
+:root, body {
+  --ory-theme-accent-def: ${theme.accent};
+  --ory-theme-accent-emphasis: ${theme.accent};
+  --ory-theme-background-canvas: ${theme.canvas};
+  --ory-theme-background-surface: ${theme.card};
+  --ory-theme-foreground-def: ${theme.text};
+  --ory-theme-text-def: ${theme.text};
+}
+body { background: linear-gradient(${shade}, ${shade}) fixed, ${theme.canvas} url(/branding/background.webp) center / cover no-repeat fixed; }
+[data-testid$="-auth-card"], .auth-container [class*="ory_elements__card__1t5ly150"] { background: ${theme.card} !important; }
+.auth-container button[name="method"] { background: ${theme.accent} !important; }
+.auth-container h2 { color: ${theme.text} !important; }
+${heading}
+${theme.customCss}
+`;
+}

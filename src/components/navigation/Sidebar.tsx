@@ -6,6 +6,7 @@ import {
 	LogoutOutlined,
 	MailOutlined,
 	BadgeOutlined,
+	PaletteOutlined,
 	PeopleOutlined,
 	SecurityOutlined,
 } from "@mui/icons-material";
@@ -41,6 +42,11 @@ const mainNavItems: NavItem[] = [
 		title: "Roles",
 		path: "/roles",
 		icon: <BadgeOutlined />,
+	},
+	{
+		title: "Appearance",
+		path: "/appearance",
+		icon: <PaletteOutlined />,
 	},
 	{
 		title: "Sessions",
