@@ -1,3 +1,4 @@
+import { getClientType } from "../utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import {
@@ -117,8 +118,8 @@ export function useOAuth2ClientStats(enabled = true) {
 			const stats = {
 				totalClients: clients.length,
 				activeClients: clients.length, // Assuming all fetched clients are active
-				publicClients: clients.filter((c) => !c.client_secret).length,
-				confidentialClients: clients.filter((c) => !!c.client_secret).length,
+				publicClients: clients.filter((c) => getClientType(c) === "public").length,
+				confidentialClients: clients.filter((c) => getClientType(c) === "confidential").length,
 				grantTypeDistribution: {} as Record<string, number>,
 				scopeDistribution: {} as Record<string, number>,
 			};

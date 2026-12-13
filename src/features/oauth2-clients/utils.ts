@@ -159,7 +159,8 @@ export function formatClientId(clientId: string): string {
 
 // Get client type based on client secret
 export function getClientType(client: OAuth2Client): "public" | "confidential" {
-	return client.client_secret ? "confidential" : "public";
+	// Hydra never returns secrets when listing, so go by how the client authenticates
+	return client.token_endpoint_auth_method === "none" ? "public" : "confidential";
 }
 
 // Get grant types display names

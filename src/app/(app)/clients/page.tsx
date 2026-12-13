@@ -182,8 +182,8 @@ export default function OAuth2ClientsPage() {
 			<ProtectedPage>
 				<Box sx={{ p: 3 }}>
 					<PageHeader
-						title="OAuth2 Clients"
-						subtitle="Manage OAuth2 client applications and their configurations"
+						title="Services"
+						subtitle="Applications that sign in through this server (OAuth2 clients)"
 						icon={<AppsIcon sx={{ fontSize: 32, color: "white" }} />}
 					/>
 					<Card variant="bordered" sx={{ mt: 3 }}>
@@ -207,8 +207,8 @@ export default function OAuth2ClientsPage() {
 		<ProtectedPage>
 			<Box sx={{ p: 3 }}>
 				<PageHeader
-					title="OAuth2 Clients"
-					subtitle="Manage OAuth2 client applications and their configurations"
+					title="Services"
+					subtitle="Applications that sign in through this server (OAuth2 clients)"
 					icon={<AppsIcon sx={{ fontSize: 32, color: "white" }} />}
 					actions={
 						<ActionBar
@@ -227,10 +227,10 @@ export default function OAuth2ClientsPage() {
 						<StatCard title="Total Clients" value={clientsData?.totalCount || 0} icon={Group} colorVariant="primary" />
 					</Grid>
 					<Grid size={{ xs: 12, sm: 6, md: 3 }}>
-						<StatCard title="Public Clients" value={clients.filter((c) => !c.client_secret).length} icon={PublicIcon} colorVariant="blue" />
+						<StatCard title="Public Clients" value={clients.filter((c) => getClientType(c) === "public").length} icon={PublicIcon} colorVariant="blue" />
 					</Grid>
 					<Grid size={{ xs: 12, sm: 6, md: 3 }}>
-						<StatCard title="Confidential Clients" value={clients.filter((c) => !!c.client_secret).length} icon={LockIcon} colorVariant="purple" />
+						<StatCard title="Confidential Clients" value={clients.filter((c) => getClientType(c) === "confidential").length} icon={LockIcon} colorVariant="purple" />
 					</Grid>
 					<Grid size={{ xs: 12, sm: 6, md: 3 }}>
 						<StatCard
