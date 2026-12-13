@@ -176,6 +176,10 @@ body { font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
 .app-container button[type="submit"] i:last-child:not(:first-child) { display: none; }
 .app-container input:focus-visible, .app-container button:focus-visible { outline-offset: 2px; }
 
+/* sidebar: a plain heading, and no "Back" link, which only led to the sign-in page */
+.main-nav [class*="color_accentDefault"] { color: var(--ory-theme-foreground-def) !important; font-weight: 600; }
+.main-nav li:has(> div > a > .fa-arrow-left) { display: none; }
+
 /* Hydra's own fallback pages are bare HTML */
 body > h1, body > ul, body > p { max-width: 32rem; margin-inline: auto; padding-inline: 1rem; font-family: system-ui, sans-serif; }
 body > h1 { margin-top: 20vh; font-size: 1.25rem; }
