@@ -79,6 +79,12 @@ const CreateIdentityForm: React.FC<CreateIdentityFormProps> = ({ onSuccess, onCa
 		}
 	};
 
+	// With a single schema there is nothing to choose.
+	const onlySchemaId = schemas?.length === 1 ? schemas[0].id : "";
+	React.useEffect(() => {
+		if (onlySchemaId) handleSchemaChange(onlySchemaId);
+	}, [onlySchemaId]);
+
 	const handleSubmit = async (data: any) => {
 		const { formData: submitData } = data;
 
@@ -131,23 +137,25 @@ const CreateIdentityForm: React.FC<CreateIdentityFormProps> = ({ onSuccess, onCa
 			)}
 
 			<Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
-				<FormControl fullWidth required>
-					<InputLabel>Profile type</InputLabel>
-					<Select
-						value={selectedSchemaId}
-						label="Profile type"
-						onChange={(e) => handleSchemaChange(e.target.value as string)}
-						disabled={createIdentityMutation.isPending}
-					>
-						{schemas?.map((schema: IdentitySchemaContainer) => (
-							<MenuItem key={schema.id} value={schema.id}>
-								<Tooltip title={`Schema ID: ${schema.id}`} placement="right">
-									<span style={{ display: "block", width: "100%" }}>{(schema.schema as any)?.title || schema.id}</span>
-								</Tooltip>
-							</MenuItem>
-						))}
-					</Select>
-				</FormControl>
+				{!onlySchemaId && (
+					<FormControl fullWidth required>
+						<InputLabel>Profile type</InputLabel>
+						<Select
+							value={selectedSchemaId}
+							label="Profile type"
+							onChange={(e) => handleSchemaChange(e.target.value as string)}
+							disabled={createIdentityMutation.isPending}
+						>
+							{schemas?.map((schema: IdentitySchemaContainer) => (
+								<MenuItem key={schema.id} value={schema.id}>
+									<Tooltip title={`Schema ID: ${schema.id}`} placement="right">
+										<span style={{ display: "block", width: "100%" }}>{(schema.schema as any)?.title || schema.id}</span>
+									</Tooltip>
+								</MenuItem>
+							))}
+						</Select>
+					</FormControl>
+				)}
 
 				{selectedSchemaId && formSchema && (
 					<Box
