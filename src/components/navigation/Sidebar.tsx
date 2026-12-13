@@ -70,7 +70,7 @@ const mainNavItems: NavItem[] = [
 
 const hydraNavItems: NavItem[] = [
 	{
-		title: "OAuth2 Clients",
+		title: "Services",
 		path: "/clients",
 		icon: <Apps />,
 		// requiredRole: UserRole.ADMIN, // Temporarily removed for testing

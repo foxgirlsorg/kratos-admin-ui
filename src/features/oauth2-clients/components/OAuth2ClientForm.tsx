@@ -1,5 +1,6 @@
 "use client";
 
+import { ServiceIcon } from "./ServiceIcon";
 import { Add as AddIcon, Delete as DeleteIcon } from "@mui/icons-material";
 import { useState } from "react";
 import { Alert, Box, Button, Card, CardContent, Chip, FormControl, Grid, InputLabel, MenuItem, Select, TextField, Typography } from "@/components/ui";
@@ -143,6 +144,10 @@ export function OAuth2ClientForm({
 										onChange={handleChange("logo_uri")}
 										error={!!errors.logo_uri}
 										helperText={errors.logo_uri || "URL of the client's logo image"}
+									/>
+									<ServiceIcon
+										value={formData.logo_uri}
+										onChange={(url) => setFormData((prev) => ({ ...prev, logo_uri: url }))}
 									/>
 								</Grid>
 							</Grid>
