@@ -5,6 +5,8 @@ const nextConfig = {
 	reactStrictMode: true,
 	output: "standalone",
 	basePath,
+	// Pictures and links that point elsewhere must not tell that site where the panel is.
+	headers: async () => [{ source: "/:path*", headers: [{ key: "Referrer-Policy", value: "same-origin" }] }],
 	redirects: async () => [{ source: "/identities/:path*", destination: "/users/:path*", permanent: false }],
 	env: { NEXT_PUBLIC_BASE_PATH: basePath },
 	experimental: {
