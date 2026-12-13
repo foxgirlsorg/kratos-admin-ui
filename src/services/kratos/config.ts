@@ -1,3 +1,5 @@
+import { withBase } from "@/lib/base-path";
+
 export type KratosConfig = {
 	kratosPublicUrl: string;
 	kratosAdminUrl: string;
@@ -13,8 +15,8 @@ let serverConfig: KratosConfig = {
 
 // For client-side API calls through the middleware proxy
 let clientConfig: KratosConfig = {
-	kratosPublicUrl: "/api/kratos",
-	kratosAdminUrl: "/api/kratos-admin",
+	kratosPublicUrl: withBase("/api/kratos"),
+	kratosAdminUrl: withBase("/api/kratos-admin"),
 	basePath: "",
 };
 

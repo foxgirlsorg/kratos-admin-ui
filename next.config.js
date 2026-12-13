@@ -1,10 +1,11 @@
+const basePath = process.env.BASE_PATH || "";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
 	reactStrictMode: true,
 	output: "standalone",
-	images: {
-		domains: ["localhost", "kratos.local"],
-	},
+	basePath,
+	env: { NEXT_PUBLIC_BASE_PATH: basePath },
 	experimental: {
 		optimizePackageImports: ["@mui/material", "@mui/icons-material", "@mui/x-data-grid", "@mui/x-charts"],
 	},

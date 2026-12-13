@@ -1,3 +1,5 @@
+import { withBase } from "@/lib/base-path";
+
 export type HydraConfig = {
 	hydraPublicUrl: string;
 	hydraAdminUrl: string;
@@ -13,8 +15,8 @@ let serverConfig: HydraConfig = {
 
 // For client-side API calls through the middleware proxy
 let clientConfig: HydraConfig = {
-	hydraPublicUrl: "/api/hydra",
-	hydraAdminUrl: "/api/hydra-admin",
+	hydraPublicUrl: withBase("/api/hydra"),
+	hydraAdminUrl: withBase("/api/hydra-admin"),
 	basePath: "",
 };
 

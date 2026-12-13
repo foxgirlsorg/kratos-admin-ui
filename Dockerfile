@@ -13,6 +13,9 @@ RUN bun install --frozen-lockfile
 
 COPY . .
 
+# Path the panel is served under, for example /admin
+ARG BASE_PATH=""
+ENV BASE_PATH=$BASE_PATH
 RUN bun run build
 
 FROM oven/bun:1-alpine AS runner
@@ -24,6 +27,7 @@ RUN adduser --system --uid 1001 nextjs
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
+RUN mkdir -p /data
 
 RUN chown -R nextjs:nodejs /app
 USER nextjs
