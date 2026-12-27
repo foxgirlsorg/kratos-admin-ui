@@ -16,13 +16,19 @@ export const rolesOf = (identity: Identity): string[] => {
 
 export const isActiveAdmin = (identity: Identity) => identity.state !== "inactive" && rolesOf(identity).includes(adminRole());
 
+/** Kratos' own reason for refusing, such as a trait the schema does not allow. */
+async function refusal(response: Response) {
+	const { error } = await response.json().catch(() => ({ error: undefined }));
+	return new Error(error?.reason || error?.message || `Kratos answered ${response.status}`);
+}
+
 async function admin<T>(path: string, init?: RequestInit): Promise<T> {
 	const response = await fetch(`${env.kratosAdmin}${path}`, {
 		...init,
 		cache: "no-store",
 		headers: { "content-type": "application/json", accept: "application/json", ...init?.headers },
 	});
-	if (!response.ok) throw new Error(`Kratos answered ${response.status}`);
+	if (!response.ok) throw await refusal(response);
 	return (await response.json()) as T;
 }
 
@@ -37,7 +43,7 @@ export async function listIdentities(): Promise<Identity[]> {
 	let token = "";
 	for (let page = 0; page < 100; page++) {
 		const response = await fetch(`${env.kratosAdmin}/admin/identities?page_size=250${token}`, { cache: "no-store" });
-		if (!response.ok) throw new Error(`Kratos answered ${response.status}`);
+		if (!response.ok) throw await refusal(response);
 		all.push(...((await response.json()) as Identity[]));
 		const next = /[?&]page_token=([^&>]+)[^>]*>;\s*rel="next"/.exec(response.headers.get("link") || "");
 		if (!next) break;

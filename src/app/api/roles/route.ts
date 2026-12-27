@@ -49,7 +49,11 @@ export async function PUT(request: NextRequest) {
 	if (!roles.includes(adminRole()) && (await isLastAdmin(id))) {
 		return bad(`Refused: the last account with ${adminRole()} must keep it.`, 409);
 	}
-	await setRoles(id, [...new Set<string>(roles)]);
+	try {
+		await setRoles(id, [...new Set<string>(roles)]);
+	} catch (error) {
+		return bad(`Kratos refused the change: ${(error as Error).message}`);
+	}
 	return NextResponse.json({ ok: true });
 }
 
@@ -59,11 +63,15 @@ export async function DELETE(request: NextRequest) {
 	if (name === adminRole()) return bad("The panel's own role cannot be deleted.", 409);
 	for (const identity of await listIdentities()) {
 		const roles = rolesOf(identity);
-		if (roles.includes(name))
+		if (!roles.includes(name)) continue;
+		try {
 			await setRoles(
 				identity.id,
 				roles.filter((role) => role !== name),
 			);
+		} catch (error) {
+			return bad(`Kratos refused to change ${nameOf(identity.traits) || identity.id}: ${(error as Error).message}`);
+		}
 	}
 	writeJson(
 		"roles.json",
