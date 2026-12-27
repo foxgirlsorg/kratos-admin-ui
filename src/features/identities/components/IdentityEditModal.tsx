@@ -38,6 +38,8 @@ export const IdentityEditModal: React.FC<IdentityEditModalProps> = ({ open, onCl
 	const { data: schemas, isLoading: schemasLoading } = useSchemas();
 	const [formData, setFormData] = useState<any>({});
 	const [formSchema, setFormSchema] = useState<any | null>(null);
+	// Fields left over from an older schema: Kratos refuses every change while the account still has them.
+	const [stale, setStale] = useState<string[]>([]);
 
 	// Custom widgets for better form experience
 	const widgets = React.useMemo(
@@ -68,7 +70,11 @@ export const IdentityEditModal: React.FC<IdentityEditModalProps> = ({ open, onCl
 			if (schema?.schema) {
 				const rjsfSchema = convertKratosSchemaToRJSF(schema.schema);
 				setFormSchema(rjsfSchema);
-				setFormData(identity.traits || {});
+				const traits = (identity.traits || {}) as Record<string, unknown>;
+				const definition = (schema.schema as any).properties?.traits;
+				const extra = definition?.additionalProperties === false ? Object.keys(traits).filter((key) => !(key in definition.properties)) : [];
+				setStale(extra);
+				setFormData(Object.fromEntries(Object.entries(traits).filter(([key]) => !extra.includes(key))));
 				uiLogger.debug("Initialized form with identity traits:", identity.traits);
 			}
 		}
@@ -124,6 +130,12 @@ export const IdentityEditModal: React.FC<IdentityEditModalProps> = ({ open, onCl
 				{updateIdentityMutation.isError && (
 					<Alert variant="inline" severity="error" sx={{ mb: 2 }}>
 						Failed to update identity: {(updateIdentityMutation.error as any)?.message || "Unknown error"}
+					</Alert>
+				)}
+
+				{stale.length > 0 && (
+					<Alert variant="inline" severity="warning" sx={{ mb: 2 }}>
+						The schema no longer allows {stale.join(", ")}. Saving removes it from this user.
 					</Alert>
 				)}
 
