@@ -4,6 +4,7 @@ import Ajv from "ajv";
 import addFormats from "ajv-formats";
 import { env } from "./env";
 import { listIdentities } from "./kratos";
+import { fixIdentities } from "./schema-fix";
 import hydraSchema from "./schemas/hydra.json";
 import kratosSchema from "./schemas/kratos.json";
 import { writeData } from "./store";
@@ -167,7 +168,7 @@ export const listFiles = () =>
 		.sort()
 		.map((name) => ({ name, content: readFileSync(path.join(folder(), name), "utf8") }));
 
-export function saveFile(name: string, content: string) {
+export async function saveFile(name: string, content: string) {
 	if (!editable(name)) throw new ConfigError("Only .json, .jsonnet and .gotmpl files next to the configuration can be edited.");
 	if (content.length > 200_000) throw new ConfigError("The file is too large.");
 	if (name.endsWith(".json")) {
@@ -182,7 +183,17 @@ export function saveFile(name: string, content: string) {
 		writeData(`backups/${new Date().toISOString().replace(/[:.]/g, "-")}-${name}`, readFileSync(target));
 	} catch {} // a new file has nothing to keep
 	writeFileSync(target, content);
-	return { ok: true };
+
+	const types: string[] = (read("kratos").identity?.schemas || [])
+		.filter((entry: Json) => entry.url?.endsWith(`/${name}`))
+		.map((entry: Json) => entry.id);
+	if (!types.length) return { ok: true };
+	try {
+		return { ok: true, ...(await fixIdentities(types, JSON.parse(content))) };
+	} catch (error) {
+		// The file is saved by now; say that the accounts were not checked.
+		return { ok: true, fixed: 0, failed: [(error as Error).message] };
+	}
 }
 
 // A user type is an identity schema: a file next to the configuration, listed in kratos.json.
@@ -207,7 +218,7 @@ export async function addUserType(title: string) {
 	const schema = JSON.parse(readFileSync(path.join(folder(), source), "utf8"));
 	schema.$id = `${String(schema.$id || "urn:user-type/").replace(/[^/]*$/, "")}${id}`;
 	schema.title = title.trim().slice(0, 60);
-	saveFile(ownSchemaFile(id), `${JSON.stringify(schema, null, 2)}\n`);
+	await saveFile(ownSchemaFile(id), `${JSON.stringify(schema, null, 2)}\n`);
 	kratos.identity.schemas = [...schemas, { id, url: base.url.replace(/[^/]+$/, ownSchemaFile(id)) }];
 	return { ...(await save("kratos", kratos)), id };
 }

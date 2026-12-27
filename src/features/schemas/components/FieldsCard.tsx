@@ -22,6 +22,7 @@ import {
 } from "@mui/material";
 import { useEffect, useState } from "react";
 import { call } from "@/features/roles/api";
+import { type SaveResult, savedMessage } from "@/features/server-config/saved-message";
 import * as fields from "../fields";
 
 interface Props {
@@ -36,7 +37,7 @@ interface Props {
 	onSaved: () => void;
 }
 
-/** Counts the accounts a change would leave unable to save their profile. */
+/** Says what a change does to existing accounts. */
 async function affected(id: string, before: fields.Json, after: fields.Json): Promise<string[]> {
 	const removed = fields.fieldsOf(before).filter(([key]) => !fields.traitsOf(after).properties[key]);
 	const demanded = fields.fieldsOf(after).filter(([key]) => fields.isRequired(after, key) && !fields.isRequired(before, key));
@@ -44,8 +45,8 @@ async function affected(id: string, before: fields.Json, after: fields.Json): Pr
 	const users = (await call<fields.Json[]>("/api/kratos-admin/admin/identities?page_size=1000")).filter((user) => user.schema_id === id);
 	const count = (test: (traits: fields.Json) => boolean) => users.filter((user) => test(user.traits || {})).length;
 	return [
-		...removed.map(([key, field]) => [field.title || key, count((t) => t[key] !== undefined), "still have a value for the removed field"]),
-		...demanded.map(([key, field]) => [field.title || key, count((t) => t[key] === undefined), "have no value for the now required field"]),
+		...removed.map(([key, field]) => [field.title || key, count((t) => t[key] !== undefined), "lose their value for the removed field"]),
+		...demanded.map(([key, field]) => [field.title || key, count((t) => t[key] === undefined), "cannot save their profile until they fill in the now required field"]),
 	]
 		.filter(([, accounts]) => accounts)
 		.map(([label, accounts, what]) => `${accounts} account(s) ${what} "${label}".`);
@@ -76,9 +77,9 @@ export function FieldsCard({ id, schema, file, mail, onDelete, onSaved }: Props)
 		setBusy(true);
 		try {
 			const warnings = await affected(id, schema, draft);
-			if (!warnings.length || window.confirm(`${warnings.join("\n")}\n\nThey cannot save their profile until this is sorted out. Save anyway?`)) {
-				await call("/api/server-config/files", "PUT", { name: file, content: `${JSON.stringify(draft, null, 2)}\n` });
-				setMessage({ severity: "success", text: "Saved. The previous version was backed up." });
+			if (!warnings.length || window.confirm(`${warnings.join("\n")}\n\nRemoved values are kept in the panel's backups. Save anyway?`)) {
+				const result = await call<SaveResult>("/api/server-config/files", "PUT", { name: file, content: `${JSON.stringify(draft, null, 2)}\n` });
+				setMessage(savedMessage(result));
 				onSaved();
 			}
 		} catch (error) {

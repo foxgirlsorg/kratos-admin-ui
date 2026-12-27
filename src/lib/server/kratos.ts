@@ -65,3 +65,9 @@ export async function setRoles(id: string, roles: string[]) {
 		body: JSON.stringify([{ op: "add", path: "/metadata_admin", value: { ...identity.metadata_admin, roles } }]),
 	});
 }
+
+export const removeTraits = (id: string, pointers: string[]) =>
+	admin(`/admin/identities/${encodeURIComponent(id)}`, {
+		method: "PATCH",
+		body: JSON.stringify(pointers.map((path) => ({ op: "remove", path }))),
+	});

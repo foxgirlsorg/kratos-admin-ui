@@ -10,7 +10,7 @@ export async function GET() {
 export async function PUT(request: NextRequest) {
 	try {
 		const { name, content } = await request.json();
-		return NextResponse.json(saveFile(String(name), String(content)));
+		return NextResponse.json(await saveFile(String(name), String(content)));
 	} catch (error) {
 		if (error instanceof ConfigError) return NextResponse.json({ error: error.message }, { status: 400 });
 		console.error("[server-config/files]", error instanceof Error ? error.message : error);

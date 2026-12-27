@@ -3,6 +3,7 @@
 import { Alert, Button, MenuItem, Stack, TextField } from "@mui/material";
 import { useEffect, useState } from "react";
 import { call } from "@/features/roles/api";
+import { type SaveResult, savedMessage } from "./saved-message";
 
 type File = { name: string; content: string };
 
@@ -29,10 +30,10 @@ export function FileEditor() {
 		setMessage(null);
 	};
 	const save = () =>
-		call("/api/server-config/files", "PUT", { name, content }).then(
-			() => {
+		call<SaveResult>("/api/server-config/files", "PUT", { name, content }).then(
+			(result) => {
 				setFiles((list) => list.map((file) => (file.name === name ? { name, content } : file)));
-				setMessage({ severity: "success", text: "Saved. The previous version is in the panel's backups." });
+				setMessage(savedMessage(result));
 			},
 			(error: Error) => setMessage({ severity: "error", text: error.message }),
 		);
